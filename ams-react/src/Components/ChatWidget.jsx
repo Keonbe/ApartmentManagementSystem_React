@@ -22,7 +22,7 @@ import ChatAttachmentPreview from './form/ChatAttachmentPreview';
 import useFilePreview from '../hooks/useFilePreview';
 import { normalizeGuestMessages } from '../utils/normalizeGuestMessage';
 import { useLang, dateLocale } from '../config/i18n';
-import { GUEST_CHAT_OPENED_EVENT } from '../config/appEvents';
+import { GUEST_CHAT_OPENED_EVENT, OPEN_CHAT_EVENT } from '../config/appEvents';
 import ResolutionCheck from './chat/ResolutionCheck';
 import askConfirm from '../utils/askConfirm';
 import TopicBanner from './chat/TopicBanner';
@@ -81,6 +81,12 @@ const ChatWidget = () => {
             window.removeEventListener(GUEST_CHAT_OPENED_EVENT, openGuestChat);
         };
     }, [setIsChatOpen]);
+
+    useEffect(() => {
+        const openOfficeChat = () => { setIsChatOpen(true); openSupportChat(); };
+        window.addEventListener(OPEN_CHAT_EVENT, openOfficeChat);
+        return () => window.removeEventListener(OPEN_CHAT_EVENT, openOfficeChat);
+    }, [setIsChatOpen, openSupportChat]);
 
     // A guest thread's messages and whether it has ended (guest_chat.php GET).
     const [guestEnded, setGuestEnded] = useState(false);

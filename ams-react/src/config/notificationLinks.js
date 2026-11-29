@@ -5,6 +5,8 @@ import { t, dateLocale } from './i18n';
 
 export const TENANT_NOTIFICATION_LINKS = {
   welcome: { path: '/preview', label: 'Browse Units' },
+  // Opens the chat window instead of a page (openChat).
+  chat_message: { path: '/my-room', label: 'Open Chat', openChat: true },
   rent_due: { path: '/pay-bills', label: 'Pay Bill' },
   overdue: { path: '/pay-bills', label: 'Pay Bill' },
   billing: { path: '/pay-bills', label: 'View Bill' },
@@ -39,6 +41,7 @@ export const ADMIN_NOTIFICATION_LINKS = {
   service_request: '/admin-services',
   inquiry: '/admin-inquiries',
   complaint: '/admin-messages',
+  chat_message: '/admin-messages',
   signed_contract: '/admin-contracts?status=to-check',
   notarized_contract: '/admin-contracts?status=to-collect',
   payment_verification: '/admin-payments',
@@ -67,6 +70,7 @@ export const ADMIN_NOTIFICATION_TARGETS = {
   service_request: { path: '/admin-services', label: 'Go to Services' },
   inquiry: { path: '/admin-inquiries', label: 'Go to Inquiries' },
   complaint: { path: '/admin-messages', label: 'Open Messages' },
+  chat_message: { path: '/admin-messages', label: 'Open Messages' },
   signed_contract: { path: '/admin-contracts?status=to-check', label: 'Go to Contracts' },
   notarized_contract: { path: '/admin-contracts?status=to-collect', label: 'Go to Contracts' },
   unit_waitlist: { path: '/admin-inquiries', label: 'Go to Inquiries' },
@@ -122,6 +126,12 @@ export const ADMIN_ALERT_TYPES = [
 
 // Fired when the admin header sees a new payment to verify, so AdminPayments reloads.
 export const ADMIN_PAYMENTS_EVENT = 'admin_payments_updated';
+
+// The server writes notices in English; the "New Message" one is fixed wording,
+// so tenant screens show it in the chosen language.
+export const localizeNotification = (n) => (n?.type === 'chat_message'
+  ? { ...n, title: t('notifications.chat.title'), message: t('notifications.chat.body') }
+  : n);
 
 export const formatRelativeTime = (dateStr) => {
   if (!dateStr) return '';

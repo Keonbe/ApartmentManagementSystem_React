@@ -28,11 +28,13 @@ export const ChatProvider = ({ children }) => {
     const socketRef = useRef(null);
     // Set below: reloads one conversation when the other side says it changed.
     const onChatUpdatedRef = useRef(null);
+    const conversationsRef = useRef([]);
     // The open chat has a resolution question nobody answered yet: poll it at full
     // speed so the answer shows even without the socket nudge.
     const pendingCheckRef = useRef(false);
     const messagesRef = useRef([]);
     useEffect(() => { messagesRef.current = messages; }, [messages]);
+    useEffect(() => { conversationsRef.current = conversations; }, [conversations]);
 
     const ensureSocketConnection = useCallback(() => {
         if (!userId || socketRef.current) return;
@@ -122,6 +124,10 @@ export const ChatProvider = ({ children }) => {
             const otherUserId = Number(normalizedMessage.sender_id) === Number(userId)
                 ? normalizedMessage.receiver_id : normalizedMessage.sender_id;
             window.dispatchEvent(new CustomEvent(CHAT_UPDATED_EVENT, { detail: { otherUserId } }));
+            // A first message from someone not in the list yet: load the list again.
+            if (!conversationsRef.current.some((conv) => Number(conv.other_user_id) === Number(otherUserId))) {
+                onChatUpdatedRef.current?.(Number(otherUserId));
+            }
         });
 
         socket.on('chat_updated', (data) => {

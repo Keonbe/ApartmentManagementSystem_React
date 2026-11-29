@@ -12,7 +12,8 @@ import useDialog from '../hooks/useDialog';
 
 import api from '../api/axiosConfig';
 import { useLang } from '../config/i18n';
-import { TENANT_NOTIFICATION_LINKS, TENANT_NOTIFICATIONS_EVENT, formatRelativeTime } from '../config/notificationLinks';
+import { TENANT_NOTIFICATION_LINKS, TENANT_NOTIFICATIONS_EVENT, formatRelativeTime, localizeNotification } from '../config/notificationLinks';
+import { OPEN_CHAT_EVENT } from '../config/appEvents';
 import { LIMITS } from '../utils/validation';
 import '../assets/styles/responsive/user/user-notifications.responsive.css';
 import fileUrl from '../api/fileUrl';
@@ -20,6 +21,7 @@ import { SkeletonList } from '../Components/tenant/Skeleton';
 
 // One entry per type the backend writes. Unlisted types used to all show as "Info".
 const typeConfig = {
+  chat_message: { label: 'notifications.type.chat_message', icon: faBullhorn, color: 'bg-indigo-50 text-indigo-500 border-indigo-100', badge: 'bg-indigo-100 text-indigo-700' },
   warning: { label: 'notifications.type.warning', icon: faExclamationTriangle, color: 'bg-red-50 text-red-500 border-red-100', badge: 'bg-red-100 text-red-700' },
   action: { label: 'notifications.type.action', icon: faBullhorn, color: 'bg-indigo-50 text-indigo-500 border-indigo-100', badge: 'bg-indigo-100 text-indigo-700' },
   welcome: { label: 'notifications.type.welcome', icon: faInfoCircle, color: 'bg-emerald-50 text-emerald-600 border-emerald-100', badge: 'bg-emerald-100 text-emerald-700' },
@@ -162,7 +164,8 @@ export default function UserNotifications() {
     const link = TENANT_NOTIFICATION_LINKS[n.type];
     if (!link) return;
     if (!n.read) handleMarkRead(n.id);
-    navigate(link.path);
+    if (link.openChat) window.dispatchEvent(new CustomEvent(OPEN_CHAT_EVENT));
+    else navigate(link.path);
   };
 
   // channel: 'in_app_enabled' | 'sms_enabled' | 'email_enabled'
@@ -358,7 +361,8 @@ export default function UserNotifications() {
                   </p>
                 </div>
               ) : (
-                filteredNotifications.map(n => {
+                filteredNotifications.map(raw => {
+                  const n = localizeNotification(raw);
                   const cfg = typeConfig[n.type] || typeConfig.info;
                   const link = TENANT_NOTIFICATION_LINKS[n.type];
                   const awaitingDecision = n.status === 'Pending';

@@ -5194,6 +5194,37 @@ function create_notification($conn, $user_id, $type, $title, $message, $status =
     return $id;
 }
 
+// One unread in-app notice per conversation (checklist 7.6): a new message while
+// it is still unread moves it to the top instead of adding another. The message
+// text stays in the chat. get_chat_history.php clears it when the conversation
+// is read. websocket-server/server.js notifyNewMessage() does the same.
+function notify_new_chat_message($conn, $sender_id, $receiver_id, $receiver_role) {
+    $meta = 'chat:' . (int)$sender_id;
+    $find = $conn->prepare("SELECT id FROM notifications WHERE user_id = ? AND type = 'chat_message' AND metadata_value = ? AND is_read = 0 AND is_archived = 0 LIMIT 1");
+    $find->bind_param('is', $receiver_id, $meta);
+    $find->execute();
+    $unread = $find->get_result()->fetch_assoc();
+    $find->close();
+    if ($unread) {
+        $touch = $conn->prepare("UPDATE notifications SET created_at = NOW() WHERE id = ?");
+        $touch->bind_param('i', $unread['id']);
+        $touch->execute();
+        $touch->close();
+        return (int)$unread['id'];
+    }
+    if ($receiver_role === 'admin') {
+        $who = $conn->prepare("SELECT first_name, last_name, suffix FROM users WHERE id = ?");
+        $who->bind_param('i', $sender_id);
+        $who->execute();
+        $name = person_name($who->get_result()->fetch_assoc() ?: []);
+        $who->close();
+        $message = ($name !== '' ? $name : 'A tenant') . ' sent you a message.';
+    } else {
+        $message = 'The management office sent you a message.';
+    }
+    return create_notification($conn, $receiver_id, 'chat_message', 'New Message', $message, 'Resolved', $meta);
+}
+
 // ── Secret settings ───────────────────────────────────────
 // system_settings rows whose value is a credential. Three things read this:
 // get_system_settings.php (strips them for non-admins, masks them for admins),

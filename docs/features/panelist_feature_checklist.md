@@ -491,12 +491,12 @@ flowchart TD
 >
 > The Socket.IO server authenticates connections since 2026-11-13 (session token on connect, sender from the session; see [chat_design.md](chat_design.md) "Security" and security_audit.md §6e CH-1). Any signed-in user can still message any other (CH-3, SPRINT 167).
 
-- [ ] **7.1 Admin → Tenant Messaging** 🔧 — Admin replies from the `/admin-messages` inbox (`AdminMessages.jsx`, socket or `send_message.php`); cannot yet start a thread with a tenant who hasn't written first
+- [x] **7.1 Admin → Tenant Messaging** ✅ — the admin replies from `/admin-messages` (`AdminMessages.jsx`, socket or `send_message.php`) and, since 2026-11-29, starts a conversation with any tenant account (*New message*, `NewMessageModal.jsx`).
 - [x] **7.2 Tenant → Admin Messaging** ✅ — `ChatWidget.jsx` "support chat" opens the admin thread (`get_admin_user.php`), live over Socket.IO with HTTP fallback
 - [x] **7.3 Conversation History** ✅ — `get_chat_history.php` (caller's own thread, timestamps, marks as read), stored in `messages`
 - [x] **7.4 Unread Message Badge** ✅ — per-thread unread from `get_conversations.php`, total on the chat widget launcher; live via socket + polling
 - [x] **7.5 Admin Inbox** ✅ — `AdminMessages.jsx`: threads sorted by most recent, searchable, unread badges
-- [ ] **7.6 New Message Notification** 🔧 — Real-time push to an open widget/inbox only; no `notifications` row is written on send
+- [x] **7.6 New Message Notification** ✅ — real-time push to an open widget or inbox, and since 2026-11-29 one unread in-app notice per conversation (`notify_new_chat_message()` / `notifyNewMessage()`), cleared when the conversation is read. No email or SMS. `chat_notices.test.js`.
 - [x] **7.7 Complaints Management** ✅ — a tenant files one with a category (Billing or Neighbor since 2026-11-23; repairs are Maintenance requests) from the chat widget; the thread follows it (`messages.complaint_id`), the admin works it Open → In Review → Resolved from Message Manager (SPRINT 189, [chat_design.md §12](chat_design.md))
 - [x] **7.8 Inquiry Conversation** ✅ — A signed-out inquiry opens a guest chat thread (`inquiries.thread_type='guest'`, `guest_messages`, `guest_chat.php`; key kept in the browser, sent only in a header) that the admin answers from Messages; it moves into the normal chat when the guest signs in. **2026-10-31:** one-time "continue your conversation" links by email (`guest_chat_resume.php`, `guest_chat_links`, 7 days, single use) from the inquiry page or a reply email; the guest is emailed once per batch of admin replies they have not seen (`guest_reply_emailed_at`). A repeat inquiry with an email or phone that already has a conversation no longer receives that conversation's key (it used to): it is kept as a separate inquiry marked *Sender not verified* and the link goes to the address stored on the conversation. Messages shows *Email not verified* until the guest has opened the chat from an emailed link (`guest_verified_at`); the widget has *End chat on this device*. Emails need the building email switch and SMTP (6.6).
 
@@ -598,15 +598,15 @@ flowchart TD
 | 4. Maintenance Request | 10 | 10 | 0 | 0 | 0 |
 | 5. Service Management | 5 | 5 | 0 | 0 | 0 |
 | 6. Notification | 8 | 6 | 2 | 0 | 0 |
-| 7. Communication | 8 | 6 | 2 | 0 | 0 |
+| 7. Communication | 8 | 8 | 0 | 0 | 0 |
 | 8. Dashboard & Reports | 10 | 10 | 0 | 0 | 0 |
 | 9. Contracts | 9 | 9 | 0 | 0 | 0 |
 | 10. Parking | 5 | 5 | 0 | 0 | 0 |
 | 11. Security & Access | 5 | 5 | 0 | 0 | 0 |
 | 12. Visitor Management | 4 | 4 | 0 | 0 | 0 |
-| **TOTAL** | **103** | **99** | **4** | **0** | **0** |
+| **TOTAL** | **103** | **101** | **2** | **0** | **0** |
 
-> Row counts were recomputed from the ✅/🔧/📋 markers above in September 2026 — first when Modules 3, 6 and 8 and the totals had drifted out of step with the item list, then again after auditing Notification/Automation and Parking Reservation, then again after auditing Contract & Document Generation (added 9.7) and Visitor Management (split 12.3 into 12.3/12.4), then again after closing 8.8 (Sampling Data / Demo Data), then again after closing 3.10 (Extended Rent Terms) on 2026-09-20, and again on 2026-09-23 when the SMS/email pipeline was wired into the admin endpoints — 4.10 closed, and 6.6 / 6.7 moved from 📋 to 🔧 (built and wired, still on the dry-run drivers), and on 2026-09-24 when Module 7 was re-marked after the chat merge (PR #8): 7.2–7.5 ✅, 7.1 and 7.6 🔧, 7.7 still 📋. Recounted again on 2026-10-26: Module 3 had grown to 3.1–3.20 (3.14 onward added in October 2026) while the table still said 13, so Module 3 and the totals moved from 13 / 93 features to 20 / 100. Recounted on 2026-11-23 before defense: added 1.10 (In-Place Tenant Room Transfer), 3.21 (Final-Period Rent Proration), and 9.9 (Signed Contract Review & In-Person Notarization), bringing the total to 103 features (99 ✅, 4 🔧).
+> Row counts were recomputed from the ✅/🔧/📋 markers above in September 2026 — first when Modules 3, 6 and 8 and the totals had drifted out of step with the item list, then again after auditing Notification/Automation and Parking Reservation, then again after auditing Contract & Document Generation (added 9.7) and Visitor Management (split 12.3 into 12.3/12.4), then again after closing 8.8 (Sampling Data / Demo Data), then again after closing 3.10 (Extended Rent Terms) on 2026-09-20, and again on 2026-09-23 when the SMS/email pipeline was wired into the admin endpoints — 4.10 closed, and 6.6 / 6.7 moved from 📋 to 🔧 (built and wired, still on the dry-run drivers), and on 2026-09-24 when Module 7 was re-marked after the chat merge (PR #8): 7.2–7.5 ✅, 7.1 and 7.6 🔧, 7.7 still 📋. Recounted again on 2026-10-26: Module 3 had grown to 3.1–3.20 (3.14 onward added in October 2026) while the table still said 13, so Module 3 and the totals moved from 13 / 93 features to 20 / 100. Recounted on 2026-11-23 before defense: added 1.10 (In-Place Tenant Room Transfer), 3.21 (Final-Period Rent Proration), and 9.9 (Signed Contract Review & In-Person Notarization), bringing the total to 103 features (99 ✅, 4 🔧). Recounted on 2026-11-29: 7.1 and 7.6 closed (101 ✅, 2 🔧: 6.6 and 6.7 wait for live email and SMS accounts).
 
 ### Core Functionality Coverage
 

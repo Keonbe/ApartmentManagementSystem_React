@@ -122,6 +122,20 @@ describe('sending', () => {
     expect(await quiet).toBe(true);
   });
 
+  it('leaves one unread "New Message" notice per conversation, naming the tenant to the office', async () => {
+    await q("DELETE FROM notifications WHERE type = 'chat_message'");
+    const [mariaSock, adminSock] = await Promise.all([connect(maria), connect(admin)]);
+    expect((await send(mariaSock, { receiver_id: adminId, message: 'one' })).ok).toBe(true);
+    expect((await send(mariaSock, { receiver_id: adminId, message: 'two' })).ok).toBe(true);
+    expect((await send(adminSock, { receiver_id: MARIA, message: 'answer' })).ok).toBe(true);
+
+    const office = await one("SELECT COUNT(*) AS c, MAX(message) AS message FROM notifications WHERE user_id = ? AND type = 'chat_message' AND is_read = 0", [adminId]);
+    expect(office.c).toBe(1);
+    expect(office.message).toMatch(/Maria .*Santos sent you a message\./);
+    const tenant = await one("SELECT message, metadata_value, status FROM notifications WHERE user_id = ? AND type = 'chat_message'", [MARIA]);
+    expect(tenant).toEqual({ message: 'The management office sent you a message.', metadata_value: `chat:${adminId}`, status: 'Resolved' });
+  });
+
   it('a typing signal carries the session user, not a claimed id', async () => {
     const [mariaSock, joseSock] = await Promise.all([connect(maria), connect(jose)]);
     const typing = next(joseSock, 'user_typing');

@@ -198,6 +198,11 @@ try {
     }
 
     // The message is saved: a failure below is logged, never reported as a failed send.
+    try {
+        notify_new_chat_message($conn, $sender_id, $receiver_id, $roles[$receiver_id] ?? '');
+    } catch (Throwable $e) {
+        error_log('send_message notice: ' . $e->getMessage());
+    }
     if ($inquiry_id) {
         try {
             mark_inquiry_contacted($conn, $inquiry_id, $sender_id);

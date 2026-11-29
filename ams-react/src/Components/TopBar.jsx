@@ -11,14 +11,14 @@ import {
     faHome, faCompass, faConciergeBell, faBed, faBullhorn, faUserPlus, faCheckCircle, faTimesCircle, faInfoCircle, faGaugeHigh
 } from '@fortawesome/free-solid-svg-icons';
 import {
-    TENANT_NOTIFICATION_LINKS, TENANT_NOTIFICATIONS_EVENT, NOTIFICATION_POLL_MS, PAYMENT_WATCH_POLL_MS,
+    TENANT_NOTIFICATION_LINKS, TENANT_NOTIFICATIONS_EVENT, NOTIFICATION_POLL_MS, PAYMENT_WATCH_POLL_MS, localizeNotification,
     TENANT_PAYMENT_ALERT_TITLES, TENANT_PAYMENT_AWAITING_TITLES, formatRelativeTime,
 } from '../config/notificationLinks';
 import usePaymentAlerts from '../hooks/usePaymentAlerts';
 import { ThemePicker, LangSwitch } from './UserTheme';
 import useDialog from '../hooks/useDialog';
 import usePresence from '../hooks/usePresence';
-import { PROFILE_UPDATED_EVENT } from '../config/appEvents';
+import { PROFILE_UPDATED_EVENT, OPEN_CHAT_EVENT } from '../config/appEvents';
 import { useLanguageSwitch } from '../config/publicSettings';
 import { clearRoomCache, useRoomStatus } from '../config/tenantHome';
 import '../assets/styles/responsive/components/navbar.responsive.css';
@@ -421,6 +421,9 @@ export default function TopBar({ hasRentedRoom, isLoggedIn, username, onLoginCli
         }
     };
 
+    // Translated at render, so switching language relabels them at once.
+    const shownNotifications = notifications.map(localizeNotification);
+
     const getInitials = () => {
         if (!displayName || displayName === 'Guest') return 'U';
         const nameParts = displayName.split(' ');
@@ -502,8 +505,8 @@ export default function TopBar({ hasRentedRoom, isLoggedIn, username, onLoginCli
                                         <button onClick={() => { setIsNotificationOpen(false); navigate('/notifications'); }} className="min-h-[44px] px-2 -mr-2 text-sm text-indigo-600 hover:underline font-bold bg-transparent border-0 cursor-pointer">{t('nav.viewAll')}</button>
                                     </div>
                                     <div className="max-h-64 overflow-y-auto px-2 py-1 space-y-1">
-                                        {notifications.filter(n => !n.isArchived).length > 0 ? (
-                                            notifications.filter(n => !n.isArchived).slice(0, 5).map(n => {
+                                        {shownNotifications.filter(n => !n.isArchived).length > 0 ? (
+                                            shownNotifications.filter(n => !n.isArchived).slice(0, 5).map(n => {
                                                 // A payment update that just arrived: tinted by outcome, marked New.
                                                 const isNew = highlightIds.has(n.id);
                                                 const success = TENANT_PAYMENT_ALERT_TITLES[n.title] === 'success';
@@ -656,7 +659,7 @@ export default function TopBar({ hasRentedRoom, isLoggedIn, username, onLoginCli
                 so a confirmed/rejected/failed payment used to show only as a badge. */}
             {isNotificationOpen && highlightIds.size > 0 && !isMobileMenuOpen && (
                 <div className="mobile-payment-alerts ut-themed md:hidden absolute left-0 right-0 top-[100%] z-50 px-3 pt-2 space-y-2" role="status">
-                    {notifications.filter(n => highlightIds.has(n.id)).map(n => {
+                    {shownNotifications.filter(n => highlightIds.has(n.id)).map(n => {
                         const success = TENANT_PAYMENT_ALERT_TITLES[n.title] === 'success';
                         return (
                             <div key={n.id} className={`flex items-start gap-2 rounded-xl p-3 shadow-xl border-l-4 ${success ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-500'}`}>
@@ -802,9 +805,10 @@ export default function TopBar({ hasRentedRoom, isLoggedIn, username, onLoginCli
                                 <button
                                     type="button"
                                     onClick={() => {
-                                        const path = TENANT_NOTIFICATION_LINKS[selectedNotification.type].path;
+                                        const { path, openChat } = TENANT_NOTIFICATION_LINKS[selectedNotification.type];
                                         setSelectedNotification(null);
-                                        navigate(path);
+                                        if (openChat) window.dispatchEvent(new CustomEvent(OPEN_CHAT_EVENT));
+                                        else navigate(path);
                                     }}
                                     className="min-h-[44px] px-6 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl cursor-pointer border-0"
                                 >

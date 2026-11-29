@@ -59,6 +59,13 @@ try {
         $markRead->execute();
         $markRead->close();
 
+        // The conversation is open, so its "New Message" notice is read too.
+        $meta = 'chat:' . $other_user_id;
+        $seen = $conn->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ? AND type = 'chat_message' AND metadata_value = ? AND is_read = 0");
+        $seen->bind_param("is", $user_id, $meta);
+        $seen->execute();
+        $seen->close();
+
         // Reflect the updated read state in this response.
         foreach ($messages as &$row) {
             if ((int) $row['sender_id'] === $other_user_id) {

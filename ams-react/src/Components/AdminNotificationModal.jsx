@@ -39,6 +39,7 @@ const TYPE_CONFIG = {
   move_out_request: { label: 'Move-Out Notice', icon: faCalendarPlus, tone: 'red' },
   visitor_registration: { label: 'Visitor', icon: faUsers, tone: 'purple' },
   visitor_overstay: { label: 'Visitor Alert', icon: faUsers, tone: 'red' },
+  chat_message: { label: 'Message', icon: faBell, tone: 'indigo' },
   data_health: { label: 'Records Check', icon: faExclamationTriangle, tone: 'amber' },
 };
 

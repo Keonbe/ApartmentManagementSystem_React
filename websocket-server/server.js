@@ -64,6 +64,30 @@ function createPool() {
 
 createPool();
 
+// One unread "New Message" notice per conversation; the same rule and wording as
+// notify_new_chat_message() in backend/config.php.
+async function notifyNewMessage(senderId, receiverId, receiverRole) {
+    const meta = `chat:${senderId}`;
+    const [unread] = await pool.execute(
+        "SELECT id FROM notifications WHERE user_id = ? AND type = 'chat_message' AND metadata_value = ? AND is_read = 0 AND is_archived = 0 LIMIT 1",
+        [receiverId, meta],
+    );
+    if (unread.length) {
+        await pool.execute('UPDATE notifications SET created_at = NOW() WHERE id = ?', [unread[0].id]);
+        return;
+    }
+    let message = 'The management office sent you a message.';
+    if (receiverRole === 'admin') {
+        const [who] = await pool.execute('SELECT first_name, last_name, suffix FROM users WHERE id = ?', [senderId]);
+        const name = [who[0]?.first_name, who[0]?.last_name, who[0]?.suffix].map((p) => String(p ?? '').trim()).filter(Boolean).join(' ');
+        message = `${name || 'A tenant'} sent you a message.`;
+    }
+    await pool.execute(
+        "INSERT INTO notifications (user_id, type, title, message, status, metadata_value, is_read) VALUES (?, 'chat_message', 'New Message', ?, 'Resolved', ?, 0)",
+        [receiverId, message, meta],
+    );
+}
+
 // The session behind a token, or null: the same rule as get_authenticated_user()
 // in backend/config.php (live role and archive state from `users`, unexpired).
 // The table holds the token's SHA-256 (session_token_hash()).
@@ -196,6 +220,13 @@ io.on('connection', (socket) => {
                 'INSERT INTO activity_logs (performed_by, category, action, details) VALUES (?, ?, ?, ?)',
                 [userId, 'system', 'send_message', `Messaged user ${receiverId}`],
             );
+
+            // The message is saved: a failed notice is logged, never reported to the sender.
+            try {
+                await notifyNewMessage(userId, receiverId, roles[receiverId]);
+            } catch (error) {
+                console.error('Error saving the message notice:', error.code || error.message);
+            }
 
             const newMessage = {
                 id: result.insertId,

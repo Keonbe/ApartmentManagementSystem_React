@@ -151,6 +151,12 @@ COMMIT;
 
 Then pay it from Refunds as usual.
 
+## Messages
+
+| What happened | In the app | What is refused, and why |
+|---|---|---|
+| You need to write to a tenant who never wrote | Messages → **New message** | Archived accounts cannot receive messages |
+
 ## Online payments
 
 AMS goes live with **receipt uploads and desk payments**. In **Payment Options**, keep the mode on **Manual only**; tenants then see no "Sandbox" channel.

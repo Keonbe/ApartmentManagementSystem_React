@@ -22,6 +22,8 @@ import useLoadState from '../hooks/useLoadState';
 import ResolutionCheck from '../Components/chat/ResolutionCheck';
 import TopicBanner from '../Components/chat/TopicBanner';
 import JumpToLatest from '../Components/chat/JumpToLatest';
+import NewMessageModal from '../Components/admin/NewMessageModal';
+import { btn } from '../Components/admin/ui/styles';
 import useChatScroll from '../hooks/useChatScroll';
 import CameraCapture from '../Components/chat/CameraCapture';
 import { INQUIRY_TONES, REPORT_TONES } from '../config/chatTopics';
@@ -157,6 +159,7 @@ const AdminMessages = () => {
     }, 3000);
     return () => { cancelled = true; window.clearInterval(timer); };
   }, [openGuestThreadId]);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const messagesContainerRef = useRef(null);
   const selectedConversationIdRef = useRef(null);
   const highlightTimerRef = useRef(null);
@@ -335,6 +338,13 @@ const AdminMessages = () => {
     return () => cancelAnimationFrame(frame);
   }, [activeChat?.other_user_id, messages, pendingMatch]);
 
+  const startConversation = (tenant) => {
+    setPickerOpen(false);
+    setSearch('');
+    const existing = conversations.find((c) => Number(c.other_user_id) === Number(tenant.id));
+    selectConversation(existing || { other_user_id: tenant.id, other_user_name: tenant.name, other_user_avatar: tenant.avatar });
+  };
+
   const selectConversation = async (conversation) => {
     if (conversation.thread_type === 'guest') {
       selectedConversationIdRef.current = `guest:${conversation.thread_id}`;
@@ -476,7 +486,9 @@ const AdminMessages = () => {
                     <h2 className="text-title font-bold text-slate-900 m-0">Tenant conversations</h2>
                     {(listReady || visibleConversations.length > 0) && <p className="text-label text-slate-500 mt-1 mb-0">{visibleConversations.length} conversation{visibleConversations.length === 1 ? '' : 's'}</p>}
                   </div>
-                  <FontAwesomeIcon icon={faComments} className="text-indigo-500 text-xl" />
+                  <button type="button" onClick={() => setPickerOpen(true)} className={btn('primary', 'sm')}>
+                    <FontAwesomeIcon icon={faComments} /> New message
+                  </button>
                 </div>
                 <div className="mt-4 relative flex items-center rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
                   <FontAwesomeIcon icon={faSearch} className="text-slate-400 text-xs shrink-0 mr-2" />
@@ -778,6 +790,7 @@ const AdminMessages = () => {
           </section>
         </div>
       </main>
+      {pickerOpen && <NewMessageModal onPick={startConversation} onClose={() => setPickerOpen(false)} />}
       {mediaPreview && (
         <Modal title="Full-size message attachment" onClose={() => setMediaPreview(null)} overlayClassName="flex items-center justify-center bg-black/90 p-4" className="relative flex items-center justify-center max-h-full max-w-full">
           <button type="button" onClick={() => setMediaPreview(null)} aria-label="Close full-size preview" className="absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full border-0 bg-white/15 text-white hover:bg-white/25 cursor-pointer">
