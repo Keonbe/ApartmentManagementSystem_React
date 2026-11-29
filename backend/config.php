@@ -5212,7 +5212,7 @@ const ADMIN_ONLY_SETTING_KEYS = [
     'notifications_email_enabled', 'notifications_sms_enabled', 'notifications_dispatch_mode',
     'notifications_quiet_start', 'notifications_quiet_end', 'notification_log_retention_days',
     'application_default_statuses', 'application_unit_rejection_message',
-    'notification_sweep_last_run', 'notification_queue_last_run',
+    'notification_sweep_last_run', 'notification_queue_last_run', 'cron_sweep_last_run', 'cron_reconcile_last_run',
     'billing_checks_last_run', 'poll_checks_last_run', 'room_hold_check_last_run',
     'login_otp_enabled', 'email_verification_enabled',
     'paymongo_public_key', 'maintenance_monthly_budget',

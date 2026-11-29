@@ -1,8 +1,10 @@
 <?php
-// GET: the data health report for the admin Dashboard (data_health.php). Read only.
+// GET: the data health report and the scheduled jobs' last runs for the admin
+// Dashboard (data_health.php, scheduled_jobs.php). Read only.
 header('Content-Type: application/json');
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../data_health.php';
+require_once __DIR__ . '/../../scheduled_jobs.php';
 
 require_admin($conn);
 
@@ -13,7 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 try {
-    echo json_encode(['success' => true] + run_data_health($conn));
+    $report = run_data_health($conn);
+    $report['jobs'] = scheduled_job_health($conn);
+    echo json_encode(['success' => true] + $report);
 } catch (Throwable $e) {
     server_error_response($e, 'Failed to check the records.');
 }

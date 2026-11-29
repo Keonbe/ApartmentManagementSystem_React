@@ -21,8 +21,9 @@ $auth = require_user($conn);
 // after the response is sent, so the caller never waits for them.
 function run_poll_checks($conn) {
     if (!throttle_claim($conn, 'poll_checks_last_run', 60)) return;
+    $first_today = false;
     try {
-        run_notification_sweep($conn);
+        $first_today = run_notification_sweep($conn)['ran'];
     } catch (Throwable $e) {
         error_log('[AMS] notification sweep failed: ' . $e->getMessage());
     }
@@ -52,6 +53,16 @@ function run_poll_checks($conn) {
         alert_overstayed_visitors($conn);
     } catch (Throwable $e) {
         error_log('[AMS] alert_overstayed_visitors: ' . $e->getMessage());
+    }
+
+    // The rest of the daily clean-up, for a host with no scheduler.
+    if ($first_today) {
+        try {
+            require_once __DIR__ . '/../scheduled_jobs.php';
+            finish_daily_jobs($conn);
+        } catch (Throwable $e) {
+            error_log('[AMS] daily clean-up failed: ' . $e->getMessage());
+        }
     }
 }
 

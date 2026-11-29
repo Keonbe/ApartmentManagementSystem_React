@@ -303,6 +303,15 @@ php backend/cron/check_environment.php
 4. If payments are set up, run a sandbox payment and confirm you return to your own site.
 5. Schedule the daily sweep (`backend/cron/daily_sweep.php`; since 2026-11-20 it also closes quiet inquiries and resolves answered problem reports, Inquiries → gear) with cron or Windows Task Scheduler, as described at the top of that file.
 6. Check the records: `php backend/cron/check_data_integrity.php` (read only; exit code 1 when something needs attention). The daily sweep repeats it and notifies the admin; the Dashboard Data health card shows the details.
+7. Schedule all three jobs. Each records its last run; the Dashboard Data health card and `check_environment.php` warn when a needed one is overdue.
+
+   | Script (`backend/cron/`) | How often | Needed when | Warns after |
+   |---|---|---|---|
+   | `daily_sweep.php` | daily (the first signed-in visit of the day also does it) | always | 48 hours |
+   | `process_queue.php` | every minute | email or SMS is on and sending is not immediate | 15 minutes |
+   | `reconcile_payments.php` | every 15 minutes, optional | a PayMongo key is set and it has run before | 1 hour |
+
+   The daily clean-up also renames any `backend/logs/*.log` over 5 MB to `.log.1`. PHP's own `error_log` (php.ini) is outside that folder and is the host's to rotate.
 
 ### Step 8 — Updating later
 

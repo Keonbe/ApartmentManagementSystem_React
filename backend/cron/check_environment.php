@@ -260,4 +260,14 @@ if (!is_dir(UPLOADS_DIR)) {
     }
 }
 
+// --- Scheduled jobs --------------------------------------------------------
+require_once __DIR__ . '/../scheduled_jobs.php';
+try {
+    foreach (scheduled_job_health($conn) as $job) {
+        if ($job['overdue']) $warnings[] = scheduled_job_warning($job);
+    }
+} catch (Throwable $e) {
+    $warnings[] = 'Could not read when the scheduled jobs last ran: ' . $e->getMessage();
+}
+
 $db_done = true;

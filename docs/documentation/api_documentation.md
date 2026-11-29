@@ -1564,7 +1564,7 @@ All endpoints return JSON with this shape on error:
 
 `GET admin/data_health.php`, admin only (401 / 403; other methods 405). Reads only.
 
-`{success, problems, failed, checks: [{key, title, meaning, path, count, items, error}]}`. `path` is the admin page that handles the problem; `items` names at most 10 rows, `count` all of them. A check whose query fails has `error: true` and `count: null` and is counted in `failed`, never reported as clean.
+`{success, problems, failed, checks: [{key, title, meaning, path, count, items, error}], jobs: [{key, title, script, every, last_run, needed, overdue}]}`. `path` is the admin page that handles the problem; `items` names at most 10 rows, `count` all of them. A check whose query fails has `error: true` and `count: null` and is counted in `failed`, never reported as clean.
 
 | `key` | Reports |
 |---|---|
@@ -1580,7 +1580,9 @@ All endpoints return JSON with this shape on error:
 | `checkout_stuck` | `processing` longer than the payment window plus one day |
 | `refund_waiting` | Refund still Pending Review / Info Requested / Approved 14 days after it was raised |
 
-`cron/daily_sweep.php` runs the same checks and keeps one `data_health` admin queue notification (raised, refreshed, resolved once every check passes). `php backend/cron/check_data_integrity.php` prints the report and exits 1 when anything needs attention.
+`jobs` (not counted in `problems`) lists the scheduled scripts: `sweep` (always needed, late after 48 h; the first signed-in visit of the day also does it and stamps it), `queue` (needed when email or SMS is on and dispatch is not `sync`, late after 15 min) and `reconcile` (needed when a PayMongo secret key is set and the script has run before, late after 1 h). `queue` and `reconcile` are stamped only by their command-line scripts.
+
+The daily clean-up (`finish_daily_jobs()`, from `cron/daily_sweep.php` or the first visit of the day) runs the same checks and keeps one `data_health` admin queue notification (raised, refreshed, resolved once every check passes). `php backend/cron/check_data_integrity.php` prints the report and exits 1 when anything needs attention.
 
 ### 15.10 Record repairs (2026-11-28)
 

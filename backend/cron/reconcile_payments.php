@@ -22,8 +22,10 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../paymongo_gateway.php';
+require_once __DIR__ . '/../scheduled_jobs.php';
 
 $result = reconcile_gateway_payments($conn);
+record_job_run($conn, 'reconcile');
 $details = $result['details'];
 unset($result['details']);
 

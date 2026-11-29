@@ -24,6 +24,7 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../api/services/send_notification.php';
+require_once __DIR__ . '/../scheduled_jobs.php';
 
 $limit = 20;
 foreach ($argv as $arg) {
@@ -32,6 +33,7 @@ foreach ($argv as $arg) {
 
 $result = process_notification_queue($conn, $limit);
 $result['announcements'] = send_due_announcements($conn);
+record_job_run($conn, 'queue');
 
 echo '[' . date('Y-m-d H:i:s') . "] Notification queue drain\n";
 foreach ($result as $key => $value) {
