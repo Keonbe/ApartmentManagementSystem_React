@@ -97,7 +97,10 @@ try {
     // Occupied units that will free up (Preview's "Coming soon"): only the
     // date, never who is leaving. Settings → Contract End can turn it off.
     $upcoming = (!$is_admin && setting_is_on($conn, 'upcoming_rooms_enabled')) ? upcoming_room_dates($conn) : [];
-    $formattedRooms = array_map(function($room) use ($conn, $is_admin, $maintByRoom, $occByRoom, $leaseByRoom, $extByContract, $deductionsByApp, $rangeSettings, $upcoming) {
+    // Admin: records the Units page can repair (release_unit.php, reset_unit_rate.php).
+    $unclaimed = $is_admin ? unclaimed_unit_ids($conn) : [];
+    $rateChecks = $is_admin ? unit_rate_charge_candidates($conn) : [];
+    $formattedRooms = array_map(function($room) use ($conn, $is_admin, $maintByRoom, $occByRoom, $leaseByRoom, $extByContract, $deductionsByApp, $rangeSettings, $upcoming, $unclaimed, $rateChecks) {
         $roomId = $room['id'];
 
         // Showcase photos are meant for guests browsing Preview.jsx, so they're
@@ -229,6 +232,8 @@ try {
             // Units -> Extend Rent: the months it may add (min shrinks to what
             // fits under the months-ahead limit; max 0 = nothing fits).
             'extensionRange' => $is_admin && $room['tenant_name'] ? extension_month_range($conn, $room['lease_end'], $rangeSettings) : null,
+            'canRelease' => isset($unclaimed[$roomId]),
+            'rateCheck' => $rateChecks[$roomId] ?? null,
             'images' => $images
         ];
     }, $rooms);

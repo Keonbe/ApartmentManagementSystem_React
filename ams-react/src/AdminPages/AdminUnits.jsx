@@ -48,6 +48,7 @@ import LoadError from '../Components/admin/ui/LoadError';
 import { SkeletonCards } from '../Components/admin/ui/Skeleton';
 import useLoadState from '../hooks/useLoadState';
 import askConfirm from '../utils/askConfirm';
+import UnitRecordFix from '../Components/admin/units/UnitRecordFix';
 import InlineAlert from '../Components/InlineAlert';
 import useUrlFilter from '../hooks/useUrlFilter';
 
@@ -1188,6 +1189,7 @@ const UnitDetailModal = ({ unit, onClose, onAssign, onRemove, onSetMaintenance, 
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-white">
           {activeTab === 'overview' && (
             <div className="space-y-5">
+              <UnitRecordFix unit={unit} onFixed={onUpdateSuccess} />
               {person && (unit.status === 'occupied' || unit.status === 'reserved') ? (
                 <section aria-label={unit.status === 'reserved' ? 'Reserved for' : 'Current tenant'} className={`rounded-card border p-4 ${unit.status === 'reserved' ? 'border-violet-200 bg-violet-50/50' : 'border-emerald-200 bg-emerald-50/50'}`}>
                   <div className="flex flex-wrap items-center gap-4">

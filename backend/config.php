@@ -279,6 +279,70 @@ function release_room_if_unclaimed($conn, $room_name) {
     return $freed;
 }
 
+// What still holds a unit: an open application or tenancy, else a hold. Returns
+// a short description for the admin, or null when nothing claims it. The same
+// rows data_health.php reads. $lock: row locks, inside the caller's transaction.
+function unit_claim($conn, $room_name, $lock = false) {
+    $for_update = $lock ? ' FOR UPDATE' : '';
+    $claiming = "'" . implode("','", ROOM_CLAIMING_APPLICATION_STATUSES) . "'";
+    $stmt = $conn->prepare("SELECT first_name, last_name, suffix, status FROM rent_applications
+                            WHERE room_name IN (?, CONCAT('Room ', ?)) AND status IN ($claiming) AND archive_date IS NULL
+                            ORDER BY id DESC LIMIT 1$for_update");
+    $stmt->bind_param('ss', $room_name, $room_name);
+    $stmt->execute();
+    $app = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    if ($app) return person_name($app) . "'s application or rent ({$app['status']})";
+
+    $stmt = $conn->prepare("SELECT id FROM unit_reservations
+                            WHERE room_name = ? AND (status = 'Active' OR (status = 'Converted' AND hold_expires_at >= CURDATE()))
+                            LIMIT 1$for_update");
+    $stmt->bind_param('s', $room_name);
+    $stmt->execute();
+    $hold = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    return $hold ? 'a unit hold' : null;
+}
+
+// Occupied or reserved units that nothing claims (unit_claim() in one query),
+// as [room id => true]. release_unit.php can free these.
+function unclaimed_unit_ids($conn) {
+    $claiming = "'" . implode("','", ROOM_CLAIMING_APPLICATION_STATUSES) . "'";
+    $res = $conn->query("SELECT r.id FROM rooms r
+                         WHERE r.status IN ('occupied', 'reserved') AND r.archived_at IS NULL
+                           AND NOT EXISTS (SELECT 1 FROM rent_applications ra
+                                           WHERE (ra.room_name = r.id OR ra.room_name = CONCAT('Room ', r.id))
+                                             AND ra.status IN ($claiming) AND ra.archive_date IS NULL)
+                           AND NOT EXISTS (SELECT 1 FROM unit_reservations u WHERE u.room_name = r.id
+                                           AND (u.status = 'Active' OR (u.status = 'Converted' AND u.hold_expires_at >= CURDATE())))");
+    return $res ? array_fill_keys(array_column($res->fetch_all(MYSQLI_ASSOC), 'id'), true) : [];
+}
+
+// Units whose rate may include the per-person charge (data_health.php
+// 'unit_rate_may_hold_charge'): [room id => ['rate', 'surcharge', 'base', 'occupants']],
+// where 'base' is the rate without that charge. Reads the settings once.
+function unit_rate_charge_candidates($conn) {
+    $p = occupant_pricing($conn);
+    if ($p['fee'] <= 0) return [];
+    $included = (int)$p['included'];
+    $stmt = $conn->prepare("SELECT r.id, r.monthly_rent, ra.occupants FROM rooms r
+                            JOIN rent_applications ra ON (ra.room_name = r.id OR ra.room_name = CONCAT('Room ', r.id))
+                                 AND ra.status IN ('active', 'pending-move-out') AND ra.archive_date IS NULL
+                            WHERE r.archived_at IS NULL AND ra.occupants > ? AND ABS(r.monthly_rent - ra.monthly_rent) < 0.005");
+    $stmt->bind_param('i', $included);
+    $stmt->execute();
+    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+    $found = [];
+    foreach ($rows as $row) {
+        $surcharge = ((int)$row['occupants'] - $included) * $p['fee'];
+        $base = round((float)$row['monthly_rent'] - $surcharge, 2);
+        if ($base <= 0) continue;
+        $found[$row['id']] = ['rate' => (float)$row['monthly_rent'], 'surcharge' => (float)$surcharge, 'base' => $base, 'occupants' => (int)$row['occupants']];
+    }
+    return $found;
+}
+
 // Expires lease contracts whose lease_end has passed, notifying each tenant.
 // Only 'active' contracts are affected — a 'draft' contract was never
 // activated so it has nothing to expire, and 'terminated'/'eviction-pending'

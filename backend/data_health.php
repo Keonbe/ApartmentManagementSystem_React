@@ -35,7 +35,7 @@ function data_health_definitions($conn) {
         [
             'key' => 'unit_occupied_no_tenant',
             'title' => 'Occupied units with no tenant',
-            'meaning' => 'The unit cannot be rented while it reads as occupied.',
+            'meaning' => 'The unit cannot be rented while it reads as occupied. Open it on the Units page to mark it vacant.',
             'path' => '/admin-units',
             'sql' => "SELECT CONCAT('Unit ', r.id) AS item FROM rooms r
                       WHERE r.status = 'occupied' AND r.archived_at IS NULL
@@ -63,7 +63,7 @@ function data_health_definitions($conn) {
         [
             'key' => 'unit_reserved_no_claim',
             'title' => 'Reserved units that nothing is holding',
-            'meaning' => 'No open application or hold claims the unit, so it stays off the market.',
+            'meaning' => 'No open application or hold claims the unit, so it stays off the market. Open it on the Units page to mark it vacant.',
             'path' => '/admin-units',
             'sql' => "SELECT CONCAT('Unit ', r.id) AS item FROM rooms r
                       WHERE r.status = 'reserved' AND r.archived_at IS NULL
@@ -89,7 +89,7 @@ function data_health_definitions($conn) {
             // discount can look the same, so this asks the admin to check.
             'key' => 'unit_rate_may_hold_charge',
             'title' => 'Unit rents that may include the extra-person charge',
-            'meaning' => 'The tenant has more people than the rate covers but pays exactly the unit rent. Check the unit rent is the base rate.',
+            'meaning' => 'The tenant has more people than the rate covers but pays exactly the unit rent. Open it on the Units page to check and correct the unit rent.',
             'path' => '/admin-units',
             'sql' => "SELECT CONCAT('Unit ', r.id, ' (', ra.occupants, ' people)') AS item FROM rooms r
                       JOIN rent_applications ra ON $in_room AND $tenant
