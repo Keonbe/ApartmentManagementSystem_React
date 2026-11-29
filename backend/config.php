@@ -5210,13 +5210,13 @@ const SECRET_SETTING_KEYS = [
 ];
 
 // ── Who may read which settings (get_system_settings.php) ──
-// Three tiers. A logged-out caller gets only PUBLIC_SETTING_KEYS: what Home,
-// Preview, the inquiry form, the theme and the language switch read. A tenant
-// gets every setting except ADMIN_ONLY_SETTING_KEYS (mail and SMS delivery, the
-// notification schedule, sweep timestamps). An admin gets everything, with the
-// credentials in SECRET_SETTING_KEYS masked. A key in neither list reaches
-// tenants and admins but stays hidden from logged-out callers, so a new setting
-// is private until someone decides it is public.
+// Three tiers, each an allow list. A logged-out caller gets only
+// PUBLIC_SETTING_KEYS: what Home, Preview, Register and the inquiry form read. A
+// signed-in tenant also gets TENANT_SETTING_KEYS (and the service on/off
+// switches). An admin gets everything, with the credentials in
+// SECRET_SETTING_KEYS masked. A new setting reaches only the admin until it is
+// added to a list; settings_visibility.test.js requires every seeded key to be
+// in exactly one (ADMIN_ONLY_SETTING_KEYS records that the choice was made).
 const PUBLIC_SETTING_KEYS = [
     'system_name', 'contact_email', 'contact_phone', 'currency_symbol', 'property_address',
     'home_content', 'preview_hero', 'room_preview_mode', 'upcoming_rooms_enabled',
@@ -5226,6 +5226,17 @@ const PUBLIC_SETTING_KEYS = [
     'max_occupants_per_unit', 'included_occupants', 'occupant_surcharge_per_person',
     'inquiry_move_in_max_months', 'move_in_min_days', 'move_in_max_days',
 ];
+
+// Read by tenant screens (My Room, Services, applications, payments, CCTV form,
+// the contract). Public keys reach tenants too.
+const TENANT_SETTING_KEYS = [
+    'min_lease_duration', 'move_out_min_notice_days', 'move_out_max_notice_days',
+    'cancellation_fee', 'deposit_refund_days', 'qrph_slots', 'qrph_active_slot',
+    'cctv_locations', 'cctv_incident_types', 'cctv_lookback_days', 'cctv_min_reason_length', 'cctv_footage_days',
+    'my_room_layout', 'garbage_schedule', 'service_appearance', 'payment_window_days',
+];
+// A service's on/off switch, including categories the admin adds.
+const TENANT_SETTING_PATTERN = '/^service_[a-z0-9_]+_active$/';
 
 const ADMIN_ONLY_SETTING_KEYS = [
     'smtp_host', 'smtp_port', 'smtp_from_name', 'smtp_from_email', 'email_driver',
@@ -5238,6 +5249,20 @@ const ADMIN_ONLY_SETTING_KEYS = [
     'login_otp_enabled', 'email_verification_enabled',
     'paymongo_public_key', 'maintenance_monthly_budget',
     'landlord_name', 'landlord_address', 'landlord_contact',
+    // Billing, parking, reminder and report rules the server applies itself.
+    'complaint_auto_resolve_days', 'contract_require_notarized', 'deposit_refundable_default', 'duplicate_reference_policy',
+    'extension_deadline_days', 'inquiry_auto_close_days', 'late_fee_enabled', 'late_fee_type', 'late_fee_value',
+    'lease_end_reminder_days', 'lease_end_reminder_email', 'lease_end_reminder_sms', 'lease_end_reminders_enabled',
+    'maintenance_auto_assign', 'max_rent_ahead_months', 'notification_selftest_lock', 'overdue_reminder_interval_days',
+    'overdue_reminders_enabled', 'overdue_threshold_days', 'parking_billing_mode', 'parking_free', 'parking_max_duration_months',
+    'parking_max_per_tenant', 'parking_monthly_fee', 'payment_ch_bank_manual', 'payment_ch_bank_sandbox', 'payment_ch_gcash_manual',
+    'payment_ch_gcash_sandbox', 'payment_ch_in_person', 'payment_ch_maya', 'payment_ch_qrph_manual', 'payment_mode',
+    'payment_sandbox_enabled', 'prorate_final_period', 'rent_cap_max_covered_rent', 'rent_cap_percent',
+    'rent_cap_valid_until', 'rent_due_reminder_days', 'rent_due_reminders_enabled', 'report_overhead_pct', 'reservation_hold_days',
+    'tenant_responsibility_clause', 'utility_allow_tenant_self_pay', 'utility_auto_sync', 'utility_default_billing_mode',
+    'visitor_overstay_hours', 'deployment_id', 'sms_itexmo_api_code', 'sms_itexmo_password', 'sms_movider_api_key',
+    'sms_movider_api_secret', 'sms_twilio_auth_token', 'sms_twilio_from_number', 'sms_twilio_sid', 'sms_vonage_api_key',
+    'sms_vonage_api_secret',
 ];
 
 const SECRET_MASK_PREFIX = '••••';

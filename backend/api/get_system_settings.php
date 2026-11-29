@@ -92,14 +92,15 @@ if (isset($settings['qrph_slots'])) {
     $settings['qrph_slots'] = is_array($decoded) ? $decoded : [];
 }
 
-// How much of it the caller gets (PUBLIC_SETTING_KEYS / ADMIN_ONLY_SETTING_KEYS in
+// How much of it the caller gets (PUBLIC_SETTING_KEYS / TENANT_SETTING_KEYS in
 // config.php). Done last so the computed and defaulted keys above are filtered
 // too. get_authenticated_user() is cached per request, so this adds no query.
 $caller = get_authenticated_user($conn);
 if (!$caller) {
     $settings = array_intersect_key($settings, array_flip(PUBLIC_SETTING_KEYS));
 } elseif ($caller['role'] !== 'admin') {
-    $settings = array_diff_key($settings, array_flip(ADMIN_ONLY_SETTING_KEYS));
+    $allowed = array_flip(array_merge(PUBLIC_SETTING_KEYS, TENANT_SETTING_KEYS));
+    $settings = array_filter($settings, fn($key) => isset($allowed[$key]) || preg_match(TENANT_SETTING_PATTERN, (string)$key), ARRAY_FILTER_USE_KEY);
 }
 
 echo json_encode(["success" => true, "settings" => $settings]);

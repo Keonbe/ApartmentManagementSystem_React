@@ -1,8 +1,11 @@
-// get_system_settings.php answers by caller: a logged-out visitor gets only the
-// allowlist the public pages read (PUBLIC_SETTING_KEYS), a tenant gets everything
-// except the operational keys (ADMIN_ONLY_SETTING_KEYS), an admin gets all of it
-// with the credentials masked. A key nobody classified stays hidden from visitors.
+// get_system_settings.php answers by caller, from allow lists: a logged-out visitor
+// gets PUBLIC_SETTING_KEYS, a tenant also TENANT_SETTING_KEYS and the service
+// switches, an admin gets all of it with the credentials masked. A key nobody
+// classified reaches only the admin.
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, beforeAll } from 'vitest';
+import { ROOT } from './lib/env.js';
 import { api, loginAs } from './lib/api.js';
 import { q } from './lib/db.js';
 
@@ -92,8 +95,52 @@ describe('tenant', () => {
     }
   });
 
-  it('gets a setting nobody classified (only visitors are limited by the allowlist)', async () => {
-    expect((await read({ token: maria })).zz_unclassified_setting).toBe('x');
+  it('does not get a setting nobody classified', async () => {
+    expect(await read({ token: maria })).not.toHaveProperty('zz_unclassified_setting');
+  });
+
+  it('gets what its screens read', async () => {
+    const s = await read({ token: maria });
+    for (const key of ['min_lease_duration', 'move_out_min_notice_days', 'move_out_max_notice_days', 'deposit_refund_days', 'cancellation_fee', 'cctv_incident_types', 'cctv_min_reason_length', 'floor_rates', 'language_switch_enabled']) {
+      expect(s, key).toHaveProperty(key);
+    }
+  });
+
+  it('gets the switch of a service category added later', async () => {
+    await q("INSERT INTO system_settings (setting_key, setting_value) VALUES ('service_pest_control_active', 'false') ON DUPLICATE KEY UPDATE setting_value = 'false'");
+    expect((await read({ token: maria })).service_pest_control_active).toBe('false');
+    expect(await read()).not.toHaveProperty('service_pest_control_active');
+  });
+
+  it('does not get the server-side billing and reminder rules', async () => {
+    const s = await read({ token: maria });
+    for (const key of ['late_fee_value', 'rent_cap_percent', 'visitor_overstay_hours', 'duplicate_reference_policy', 'parking_monthly_fee']) {
+      expect(s, key).not.toHaveProperty(key);
+    }
+  });
+});
+
+describe('every seeded setting is classified', () => {
+  const read_ = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const config = read_('backend/config.php');
+  // The text between "const NAME = [" and the closing "];" in config.php.
+  const list = (name) => {
+    const start = config.indexOf(`const ${name} = [`);
+    const body = config.slice(start, config.indexOf('];', start));
+    return [...body.matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
+  };
+  const lists = ['PUBLIC_SETTING_KEYS', 'TENANT_SETTING_KEYS', 'ADMIN_ONLY_SETTING_KEYS', 'SECRET_SETTING_KEYS'].map(list);
+  const setup = read_('backend/api/migrations/SetupDB.sql');
+  const seeded = [...new Set([...setup.matchAll(/INTO `?system_settings`?[^;]*?VALUES([\s\S]*?);\s*\n/g)]
+    .flatMap((block) => [...block[1].matchAll(/\(\s*'([a-z0-9_]+)'\s*,/g)].map((m) => m[1])))];
+
+  it('in exactly one list (or is a service switch)', () => {
+    expect(seeded.length).toBeGreaterThan(50);
+    const wrong = seeded.filter((key) => {
+      const n = lists.filter((l) => l.includes(key)).length;
+      return /^service_[a-z0-9_]+_active$/.test(key) ? n !== 0 : n !== 1;
+    });
+    expect(wrong).toEqual([]);
   });
 });
 
