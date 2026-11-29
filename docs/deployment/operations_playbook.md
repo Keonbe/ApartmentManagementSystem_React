@@ -9,6 +9,10 @@ For whoever runs AMS without a developer. Written for a host with **Adminer and 
 3. Run one block at a time, with the values at the top changed. Each block only changes a row that is still in the expected state; if Adminer reports 0 affected rows, stop and find out why.
 4. Afterwards open the Dashboard and check **Data health**.
 
+## After updating the system
+
+An update that changes sign-in signs everyone out once. They sign in again; a tenant may be asked for a new emailed code.
+
 ## Every month
 
 - Dashboard → **Data health**: handle anything listed.
@@ -56,6 +60,7 @@ DELETE FROM login_attempts WHERE email = @email;
 | A unit's rent includes the extra-person charge | Units → open it → **Set Base Rent** | Only where Data health lists it. If that figure really is the base rate, leave it |
 | A tenant is in the wrong unit | Tenants → Transfer | The new unit must be free |
 | A tenant was moved out or archived by mistake | Tenants → Archived → **Restore Tenant** | Refused once the deposit was paid back (see below) |
+| A move-out was cancelled but others had applied for the unit | Their applications stay pending and cannot be approved while the tenant is there: tell them, or reject with a reason | The unit is not free |
 | An application was rejected or cancelled by mistake | The tenant applies again | A closed application is not reopened, so the history stays true |
 | An application is stuck in a status with no button | Check its bills and deposit first; use the move-in, move-out or cancel action that matches | Do not edit `rent_applications.status`: billing, deposit and unit all hang on it |
 | A tenant has no contract (Data health) | Contracts → create or renew, or record the move-out | |
@@ -144,6 +149,27 @@ COMMIT;
 ```
 
 Then pay it from Refunds as usual.
+
+## Online payments
+
+AMS goes live with **receipt uploads and desk payments**. In **Payment Options**, keep the mode on **Manual only**; tenants then see no "Sandbox" channel.
+
+### Turning on PayMongo Live later
+
+Nothing has ever run against the real PayMongo service, and the **Live** option is locked in the code. It needs, in order:
+
+1. PayMongo's business verification, and the live secret key and webhook secret.
+2. A developer: unlock Live in `PaymentsPanel.jsx`, replace the "Sandbox" labels (channels, `payment_method`, receipts), register the webhook, and check the refund fields and event names against PayMongo's current documentation.
+3. A real small payment and its refund, checked in both AMS and PayMongo, before tenants are told.
+
+Do not just paste a live key into the sandbox fields: payments would be real while every screen says "Sandbox".
+
+## Dates to watch
+
+| When | What |
+|---|---|
+| Before 2027-01-01, and at every new NHSB resolution | Other Settings → Rental: under rent control, update the percentage, the rent limit and the end date. After the end date the old cap keeps applying until you do. Then open the contract template editor and save it again, so contracts carry the current clauses |
+| Yearly | Renew the domain and hosting; check the Gmail app password still sends |
 
 ## Email, SMS and scheduled work
 

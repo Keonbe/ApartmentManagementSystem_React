@@ -205,6 +205,7 @@ Items the source docs mark done. Items marked † are still shown as open in an 
 
 | Status | Item | Source |
 |---|---|---|
+| [x] | 2026-11-29: Sign-in hardening: hashed session tokens and codes, devices forgotten on a password change, 90-day trust; PayMongo left on receipts, documented | SPRINT 172, 269 |
 | [x] | 2026-11-29: Running without a developer: data health check, cancel a wrong bill, release a unit and correct a unit rent, unlock a sign-in, warnings for stopped jobs with log rotation, operations playbook | SPRINT 192, 263-267 |
 | [x] | 2026-11-23: Tenant room transfer in place (`transfer_room.php`, audit table `room_transfers`, deposit delta adjustments, unstarted bill repricing, waitlist notifications, My Room and timeline history). SPRINT 248. | SPRINT 248 |
 | [x] | 2026-11-23: Move-out final-period rent proration (`prorate_final_period` setting, daily proration on move-out clearance, `rent_applications.moved_out_date`, unused rent credited to deposit refund). SPRINT 73. | SPRINT 73 |

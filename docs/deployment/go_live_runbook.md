@@ -74,17 +74,18 @@ UPDATE users SET email_address = @email, password = @hash WHERE email_address = 
 DELETE FROM sessions;
 ```
 
-Sign in, then add a second admin (Users) as your spare.
+Sign in, then add a second admin (Users) as your spare. In **Payment Options** set the mode to **Manual only** (playbook, Online payments).
 
 ### A4. Files
 
-- [ ] Upload `backend/` (with `vendor/`) and the built `ams-react/dist/`. Do not upload `node_modules/`, `tests/`, `.git/`, `backend/logs/` contents or your local `config.env.php`.
+- [ ] Upload `backend/` (with `vendor/`) and the built `ams-react/dist/`, **and nothing else from the project folder**. Never upload database dumps (`*.sql` copies), `.db-snapshots/`, `.git/`, `docs/`, `tests/`, `TASK*.md`, `node_modules/`, `websocket-server/.env`, the contents of `backend/logs/` or your local `config.env.php`: a web server that can see them will serve them.
 - [ ] Create `backend/config.env.php` on the host from `config.env.example.php`: real `DB_*`, `APP_ENV` = `production`, `DEPLOYMENT_TARGET` = `selfhosted`, a `DEPLOYMENT_ID`, `APP_URL`, `ALLOWED_ORIGINS`.
 - [ ] `backend/uploads/` is writable and keeps its `.htaccess`; `backend/logs/` keeps its `.htaccess`.
 
 ### A5. Checks that replace `check_environment.php`
 
-- [ ] `https://your-site/.../backend/logs/queue_drain.log` and `.../backend/config.env.php` show no content (403, 404 or an empty page).
+- [ ] `https://your-site/.../backend/logs/queue_drain.log` and `.../backend/config.env.php` show no content (403, 404 or an empty page). `.../.git/config`, `.../.db-snapshots/` and `.../TASK.md` give 404.
+- [ ] In `backend/uploads/`, folders are 755 and files 644, owned by the web server's account.
 - [ ] A wrong request shows no file paths or SQL (production mode).
 - [ ] Upload a profile picture and see it again.
 - [ ] Dashboard → **Data health** reports no problems.
