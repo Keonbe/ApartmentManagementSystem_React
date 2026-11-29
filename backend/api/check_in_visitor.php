@@ -40,8 +40,11 @@ $expected_at_raw = trim($input['expectedAt'] ?? $input['expected_at'] ?? '');
 $visit_at_raw = trim($input['visitAt'] ?? $input['visit_at'] ?? '');
 $expected_out_raw = trim($input['expectedCheckOutAt'] ?? $input['expected_check_out_at'] ?? '');
 
+// A date and time that exists on the calendar, or false: "02-30" is refused, not
+// moved into March.
 function parse_visit_datetime($raw) {
-    return DateTime::createFromFormat('Y-m-d\TH:i', $raw) ?: DateTime::createFromFormat('Y-m-d H:i:s', $raw);
+    $value = real_date($raw, true);
+    return $value === null ? false : new DateTime($value);
 }
 
 // The visitor management module can be switched off entirely — this used to

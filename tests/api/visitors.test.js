@@ -84,3 +84,18 @@ describe('scoping and input', () => {
     expect((await one('SELECT COUNT(*) AS c FROM visitor_logs')).c).toBeGreaterThan(0);
   });
 });
+
+describe('an impossible visit date', () => {
+  // "02-30" used to roll over into March (check_in_visitor.php).
+  const year = new Date().getFullYear() + 1;
+  it.each([`${year}-02-30T10:00`, `${year}-04-31 10:00:00`, `${year}-13-01T10:00`, 'tomorrow'])('%s is refused on every date field', async (bad) => {
+    const before = (await one('SELECT COUNT(*) AS c FROM visitor_logs')).c;
+    const walkIn = await api('check_in_visitor.php', { token: admin, json: { visitAt: bad, expectedCheckOutAt: bad } });
+    expect(walkIn.status).toBe(422);
+    expect(walkIn.body.errors.visitTime).toMatch(/valid date/);
+    expect(walkIn.body.errors.checkOutTime).toMatch(/valid date/);
+    const preReg = await api('check_in_visitor.php', { token: maria, json: { expectedAt: bad } });
+    expect(preReg.body.errors.expectedTime).toMatch(/valid date/);
+    expect((await one('SELECT COUNT(*) AS c FROM visitor_logs')).c).toBe(before);
+  });
+});
