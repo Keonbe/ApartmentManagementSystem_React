@@ -311,7 +311,7 @@ php backend/cron/check_environment.php
    | `process_queue.php` | every minute | email or SMS is on and sending is not immediate | 15 minutes |
    | `reconcile_payments.php` | every 15 minutes, optional | a PayMongo key is set and it has run before | 1 hour |
 
-   The daily clean-up also renames any `backend/logs/*.log` over 5 MB to `.log.1`. PHP's own `error_log` (php.ini) is outside that folder and is the host's to rotate.
+   A host with no command line: [go_live_runbook.md](go_live_runbook.md) section A. Fixing problems later: [operations_playbook.md](operations_playbook.md). The daily clean-up also renames any `backend/logs/*.log` over 5 MB to `.log.1`. PHP's own `error_log` (php.ini) is outside that folder and is the host's to rotate.
 
 ### Step 8 — Updating later
 

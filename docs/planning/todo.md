@@ -2,6 +2,8 @@
 
 > **Compiled:** 2026-09-16 from every backlog, audit, checklist, deployment and design doc in the repository. The source files are unchanged and hold the full details, so follow the **Source** link before starting any task.
 >
+> **Updated:** 2026-11-29 (hand-over): [SPRINT.md](../../SPRINT.md) now sorts what is left into **security risks to settle before real use** (rows 145, 171, 172, 176), **owner actions** on the live server (its Blocked table) and **not planned** known limitations. Where a table below lists one of the not-planned items, SPRINT.md wins. Going live: [go_live_runbook.md](../deployment/go_live_runbook.md); fixing problems: [operations_playbook.md](../deployment/operations_playbook.md).
+>
 > **Updated:** 2026-11-21 — npm audit fixed and blocking (168), CORS allowlist (175), floor rates seeded (80), old report endpoints removed (232), doc drift cleaned (201); the open list matches `SPRINT.md`.
 >
 > **Updated:** 2026-11-06 — moved to `docs/planning/todo.md` (the old `docs/todo.md` backlog was deleted on 2026-11-06; its text is in git history); scheduled announcements (FR-10.6) shipped 2026-11-03.
@@ -203,6 +205,7 @@ Items the source docs mark done. Items marked † are still shown as open in an 
 
 | Status | Item | Source |
 |---|---|---|
+| [x] | 2026-11-29: Running without a developer: data health check, cancel a wrong bill, release a unit and correct a unit rent, unlock a sign-in, warnings for stopped jobs with log rotation, operations playbook | SPRINT 192, 263-267 |
 | [x] | 2026-11-23: Tenant room transfer in place (`transfer_room.php`, audit table `room_transfers`, deposit delta adjustments, unstarted bill repricing, waitlist notifications, My Room and timeline history). SPRINT 248. | SPRINT 248 |
 | [x] | 2026-11-23: Move-out final-period rent proration (`prorate_final_period` setting, daily proration on move-out clearance, `rent_applications.moved_out_date`, unused rent credited to deposit refund). SPRINT 73. | SPRINT 73 |
 | [x] | 2026-11-23: Server-side pagination & indexes on 6 large admin lists (`get_invoices`, `get_maintenance_requests`, `get_visitors`, `get_notifications`, `get_refund_requests`, `get_activity_logs`) with composite indexes `idx_invoices_status_due` and `idx_maint_status_created`. SPRINT 247 / 193. | SPRINT 247 / 193 |

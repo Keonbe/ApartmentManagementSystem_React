@@ -9,7 +9,28 @@ A full-featured Apartment Management System for tenant self-service and day-to-d
 | Chat server | Node.js, Express 5, Socket.IO 4, mysql2 | [websocket-server/](websocket-server) |
 | Database | MariaDB 10.4+ / MySQL 8 (`ams_db`) | [backend/api/migrations/](backend/api/migrations) |
 
-> Last reviewed against the code: **2026-11-23** (pre-defense update).
+> Last reviewed against the code: **2026-11-29** (hand-over update).
+
+---
+
+## 🤝 Hand-over: start here
+
+| You want to | Read |
+|---|---|
+| Put the system on a real server | [Go-live runbook](docs/deployment/go_live_runbook.md) (section A for a host with Adminer and file upload only) |
+| Fix something that went wrong | [Operations playbook](docs/deployment/operations_playbook.md) |
+| Back up and restore | [Backup and restore](docs/deployment/backup_and_restore.md) |
+| Run it on your own computer | [Installation & Setup](#️-installation--setup) |
+| Check a change before deploying | [Running the Tests](#-running-the-tests); CI runs them on every push to `main` |
+| Change the code with an AI assistant | [AGENTS.md](AGENTS.md) is the shared guide; [SPRINT.md](SPRINT.md) lists what is done and open |
+
+**Known limitations**
+
+- Online payment through PayMongo runs in sandbox: the **Live** option is switched off in the code. Real payments go through the receipt-upload channels and the desk.
+- Rent for a partial month is worked out by the manager; the system bills whole months.
+- Live chat updates need the Node chat server; without it, messages appear on refresh.
+- Long lists (invoices, requests, visitors) are not paged and will slow down as records grow.
+- Sign-in hardening is unfinished: see the open security rows in `SPRINT.md` (145, 171, 172, 176) before real use.
 
 ---
 
@@ -181,7 +202,8 @@ The frontend connects via `VITE_CHAT_SOCKET_URL` (default `http://localhost:3001
 ### Step 5: Background tasks (for SMS/email)
 
 - [process_queue.php](backend/cron/process_queue.php) delivers queued SMS/email. Schedule it every minute with Windows Task Scheduler ([run_queue.bat](backend/cron/run_queue.bat)) or Linux/cPanel cron (`php /absolute/path/to/backend/cron/process_queue.php`).
-- [daily_sweep.php](backend/cron/daily_sweep.php) runs the daily reminder/billing sweep.
+- [daily_sweep.php](backend/cron/daily_sweep.php) runs the daily clean-up (reminders, billing, expiry, data check). Without a scheduler, the first signed-in visit of each day runs it.
+- [reconcile_payments.php](backend/cron/reconcile_payments.php) (optional, every 15 minutes) finds online payments whose confirmation was lost.
 - SMS and email ship on **dry-run drivers** that record messages without sending them. Go-live steps: [sms_email_implementation.md](docs/features/sms_email_implementation.md), Appendix C.
 
 ---
