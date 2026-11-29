@@ -55,6 +55,7 @@ export const ADMIN_NOTIFICATION_LINKS = {
   lease_extension_request: '/admin-tenants?filter=extension',
   visitor_registration: '/admin-visitors',
   visitor_overstay: '/admin-visitors',
+  data_health: '/admin-dashboard',
 };
 
 export const ADMIN_NOTIFICATION_TARGETS = {
@@ -82,6 +83,7 @@ export const ADMIN_NOTIFICATION_TARGETS = {
   lease_extension_request: { path: '/admin-tenants?filter=extension', label: 'Go to Tenants' },
   visitor_registration: { path: '/admin-visitors', label: 'Go to Visitors' },
   visitor_overstay: { path: '/admin-visitors', label: 'Go to Visitors' },
+  data_health: { path: '/admin-dashboard', label: 'Go to Dashboard' },
 };
 
 // Fired after any change to notifications (read, delete, preferences) so every
@@ -115,7 +117,7 @@ export const ADMIN_ALERT_TYPES = [
   'parking_reservation', 'service_request', 'inquiry', 'complaint',
   'occupancy_request', 'household_request', 'lease_extension_request',
   'move_out_request', 'visitor_registration', 'visitor_overstay',
-  'unit_waitlist',
+  'unit_waitlist', 'data_health',
 ];
 
 // Fired when the admin header sees a new payment to verify, so AdminPayments reloads.

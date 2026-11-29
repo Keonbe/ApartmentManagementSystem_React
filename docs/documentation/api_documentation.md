@@ -1554,3 +1554,26 @@ All endpoints return JSON with this shape on error:
 | 163 | [get_contract_history.php](../../backend/api/get_contract_history.php) | GET | Contract | Admin | See §15.2 |
 | 164 | [upload_contract_signature.php](../../backend/api/upload_contract_signature.php) | POST | Contract | Admin | See §15 |
 | 165 | [transfer_room.php](../../backend/api/transfer_room.php) | GET/POST | Tenants | Admin | See §15.2 |
+| 166 | [admin/data_health.php](../../backend/api/admin/data_health.php) | GET | Admin | Admin | See §15.9 |
+
+### 15.9 Data health check (2026-11-28)
+
+`GET admin/data_health.php`, admin only (401 / 403; other methods 405). Reads only.
+
+`{success, problems, failed, checks: [{key, title, meaning, path, count, items, error}]}`. `path` is the admin page that handles the problem; `items` names at most 10 rows, `count` all of them. A check whose query fails has `error: true` and `count: null` and is counted in `failed`, never reported as clean.
+
+| `key` | Reports |
+|---|---|
+| `unit_occupied_no_tenant` | Occupied unit with no `active` / `pending-move-out` application |
+| `tenant_unit_not_occupied` | Such an application whose unit is missing or not occupied |
+| `unit_two_tenants` | More than one such application in a unit |
+| `unit_reserved_no_claim` | Reserved unit with no open application, active hold, or unexpired converted hold |
+| `tenant_no_contract` | Tenant with no `draft` / `active` / `eviction-pending` contract |
+| `unit_rate_may_hold_charge` | More occupants than the rate covers, yet the tenant rent equals the unit rent (an agreed discount reads the same) |
+| `bill_overpaid` | Paid more than the total (not cancelled) |
+| `bill_open_nothing_owed` | Open status with a zero balance |
+| `bill_paid_short` | `paid` with a balance left |
+| `checkout_stuck` | `processing` longer than the payment window plus one day |
+| `refund_waiting` | Refund still Pending Review / Info Requested / Approved 14 days after it was raised |
+
+`cron/daily_sweep.php` runs the same checks and keeps one `data_health` admin queue notification (raised, refreshed, resolved once every check passes). `php backend/cron/check_data_integrity.php` prints the report and exits 1 when anything needs attention.

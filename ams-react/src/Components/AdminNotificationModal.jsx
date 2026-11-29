@@ -39,6 +39,7 @@ const TYPE_CONFIG = {
   move_out_request: { label: 'Move-Out Notice', icon: faCalendarPlus, tone: 'red' },
   visitor_registration: { label: 'Visitor', icon: faUsers, tone: 'purple' },
   visitor_overstay: { label: 'Visitor Alert', icon: faUsers, tone: 'red' },
+  data_health: { label: 'Records Check', icon: faExclamationTriangle, tone: 'amber' },
 };
 
 // "Nov 7, 2026, 3:12 PM" from the API's "2026-11-07 15:12:00".
@@ -94,6 +95,8 @@ export default function AdminNotificationModal({
 
   const nextStep = decideHere
     ? 'Approve or reject it here. It leaves the pending list once decided.'
+    : isPending && type === 'data_health'
+      ? 'Open the Dashboard to see each record. This clears after a daily clean-up finds nothing wrong.'
     : isPending && targetPath
       ? `Open ${targetLabel.replace(/^Go to /i, '')} to review and decide. It leaves the pending list once decided.`
       : null;

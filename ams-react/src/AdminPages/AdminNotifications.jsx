@@ -60,6 +60,7 @@ const typeConfig = {
   payment_followup: { label: 'Overdue Payment', icon: faExclamationTriangle, color: 'bg-red-100 text-red-600', badge: 'bg-red-100 text-red-700' },
   document_followup: { label: 'Documents Needed', icon: faFileContract, color: 'bg-amber-100 text-amber-700', badge: 'bg-amber-100 text-amber-700' },
   refund_request: { label: 'Refund Request', icon: faMoneyBillWave, color: 'bg-emerald-100 text-emerald-700', badge: 'bg-emerald-100 text-emerald-700' },
+  data_health: { label: 'Records Check', icon: faExclamationTriangle, color: 'bg-amber-100 text-amber-700', badge: 'bg-amber-100 text-amber-700' },
   move_out_request: { label: 'Move-Out Notice', icon: faCalendarPlus, color: 'bg-red-100 text-red-600', badge: 'bg-red-100 text-red-700' },
 };
 
@@ -70,6 +71,7 @@ const FILTERS = [
   { key: 'maintenance', label: 'Maintenance', types: ['maintenance_request'] },
   { key: 'services', label: 'Services, CCTV & Parking', types: ['service_request', 'cctv_request', 'parking_reservation'] },
   { key: 'payments', label: 'Payments', types: ['payment_verification', 'cash_payment_declared', 'payment', 'refund_request', 'deposit_review', 'payment_followup', 'document_followup'] },
+  { key: 'records', label: 'Records', types: ['data_health'] },
 ];
 
 // Rent extension requests are decided on the Tenants page (filter Extension requests).
@@ -421,10 +423,10 @@ const AdminNotifications = () => {
                                 onClick={(e) => { e.stopPropagation(); setSelectedNotification(n); }}
                                 className={btn('primary', 'sm')}
                               >
-                                <span>Review Request</span>
+                                <span>{n.type === 'data_health' ? 'Check Records' : 'Review Request'}</span>
                                 <FontAwesomeIcon icon={faArrowRight} />
                               </button>
-                              <span className="text-caption text-slate-500">Clears from this list once decided.</span>
+                              <span className="text-caption text-slate-500">{n.type === 'data_health' ? 'Clears after a daily clean-up finds nothing wrong.' : 'Clears from this list once decided.'}</span>
                             </div>
                           )}
                         </div>

@@ -4164,7 +4164,9 @@ const ADMIN_QUEUE_NOTIFICATION_TYPES = [
     // A tenant's signed contract copy waits for the office's check (signed_contract.php).
     'signed_contract',
     // A tenant's notarized contract waits to be handed in (notarized_contract.php).
-    'notarized_contract'
+    'notarized_contract',
+    // The daily data health check found records that contradict each other (data_health.php).
+    'data_health'
 ];
 
 // Age categories (infant / toddler / minor ...), edited in Settings → Minors & Pets.

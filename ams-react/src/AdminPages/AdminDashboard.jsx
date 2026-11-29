@@ -13,6 +13,7 @@ import api from '../api/axiosConfig';
 import StatCard from '../Components/admin/StatCard';
 import AttentionList from '../Components/admin/AttentionList';
 import IncomePanel from '../Components/admin/dashboard/IncomePanel';
+import DataHealthPanel from '../Components/admin/dashboard/DataHealthPanel';
 import { PANEL, PANEL_HEADER, PANEL_TITLE, btn } from '../Components/admin/ui/styles';
 import LoadError from '../Components/admin/ui/LoadError';
 import EmptyState from '../Components/admin/ui/EmptyState';
@@ -349,6 +350,8 @@ const AdminDashboard = () => {
               </section>
               </div>
             </div>
+
+            <DataHealthPanel />
             </>)}
           </div>
         </div>
