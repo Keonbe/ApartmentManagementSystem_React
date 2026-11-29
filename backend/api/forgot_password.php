@@ -26,6 +26,10 @@ if (empty($email)) {
     exit;
 }
 
+if (mb_strlen($email) > 190) {
+    validation_fail(['email' => 'Please enter a valid email address.']);
+}
+
 // 0. Throttle before looking the email up, so the limit behaves the same for
 // registered and unregistered addresses.
 $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';

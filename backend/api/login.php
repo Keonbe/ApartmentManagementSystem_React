@@ -90,6 +90,13 @@ if (empty($email) || empty($password)) {
     exit;
 }
 
+// No account has an address or a password this long (users.email_address,
+// bcrypt's 72 bytes), and the failed-attempt row could not hold the address.
+if (mb_strlen($email) > 190 || strlen($password) > 1000) {
+    echo json_encode(["message" => "Invalid email or password", "valid" => false]);
+    exit;
+}
+
 // ── Rate limiting (A-5 / A-9): per IP and per account, see config.php ──
 // login_attempts lives in SetupDB.sql; it used to be created here on every request.
 $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';

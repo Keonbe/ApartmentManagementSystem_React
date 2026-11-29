@@ -140,6 +140,12 @@ if ($db_now === null) {
     $errors[] = "PHP clock (" . date('Y-m-d H:i') . ") and database clock ($db_now) disagree; check APP_TIMEZONE.";
 }
 
+// --- Strict SQL mode -------------------------------------------------------
+$mode = $conn->query("SELECT @@SESSION.sql_mode AS m");
+if ($mode && !str_contains((string) $mode->fetch_assoc()['m'], 'STRICT_TRANS_TABLES')) {
+    $errors[] = 'The database session is not in strict mode: too-long values would be cut silently.';
+}
+
 // --- Error log -------------------------------------------------------------
 // config.php turns log_errors on in production but sets no path, so PHP writes
 // to php.ini's error_log, or to the web server's own log when that is empty.

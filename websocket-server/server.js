@@ -58,7 +58,11 @@ let pool;
 function createPool() {
     pool = mysql.createPool(dbConfig);
     // Every pooled connection uses the same clock as the PHP side.
-    pool.pool.on('connection', (conn) => conn.query('SET time_zone = ?', [DB_TIME_ZONE]));
+    // Strict mode too, as in backend/config.php: bad values are refused, never cut.
+    pool.pool.on('connection', (conn) => {
+        conn.query('SET time_zone = ?', [DB_TIME_ZONE]);
+        conn.query("SET SESSION sql_mode = CONCAT_WS(',', NULLIF(@@sql_mode, ''), 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION')");
+    });
     console.log('Database pool created.');
 }
 

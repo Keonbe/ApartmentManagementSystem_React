@@ -30,6 +30,8 @@ try {
     $is_batch = !empty($input['all']);
     $custom_message = trim($input['custom_message'] ?? '');
     $today = new DateTime(date('Y-m-d'));
+    if (!$is_batch && $invoice_id !== '' && ($e = v_str($invoice_id, 'Invoice', 1, 50))) validation_fail(['invoice_id' => $e]);
+    if ($e = v_str($custom_message, 'Message', 1, 500, false)) validation_fail(['custom_message' => $e]);
 
     if ($is_batch) {
         $rows = $conn->query("

@@ -1603,3 +1603,5 @@ All three are admin only (401 / 403) and POST.
 | profile.php | Changing the email needs `current_password` (422 `errors.current_password`; same throttle as `change_password.php`, 429). The duplicate-address 409 is answered only after the password is right |
 | send_message.php, socket `send_message` | Leaves one unread `chat_message` notice per conversation for the receiver |
 | get_chat_history.php | `mark_as_read=1` also marks that conversation's notice read |
+| login.php, forgot_password.php, send_payment_reminder.php | Text longer than its column is refused (invalid sign-in / 422); a reminder `custom_message` is limited to 500 characters |
+| Every endpoint | The database session is strict: a too-long or out-of-range value is an error, never cut |

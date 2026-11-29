@@ -156,6 +156,7 @@ Then pay it from Refunds as usual.
 | What happened | In the app | What is refused, and why |
 |---|---|---|
 | You need to write to a tenant who never wrote | Messages → **New message** | Archived accounts cannot receive messages |
+| A form says a value is too long or invalid | Shorten or correct it | The database refuses values that do not fit instead of cutting them |
 
 ## Online payments
 

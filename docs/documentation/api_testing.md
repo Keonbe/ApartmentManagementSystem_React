@@ -9,7 +9,7 @@ Manual, browser and module-by-module procedures stay in [module_verification_gui
 ```bash
 cd tests/api
 npm install        # first time only
-npm test           # ~3 min, 2,259 tests (119 files; 2026-11-28, all passing)
+npm test           # ~17 min, 2,565 tests (128 files; 2026-11-29, all passing)
 npx vitest run webhook.test.js   # one file
 ```
 
@@ -39,7 +39,7 @@ Files run one at a time against the one shared scratch database. Tests inside a 
 
 ### Safety
 
-- **Strict SQL mode, like CI.** Local XAMPP MariaDB runs without strict mode, while CI's MariaDB 10.11 is strict, so an insert that left a NOT NULL column (`preferred_time`, `label_snapshot`, `sessions.role`...) passed here and failed only on GitHub (the `api-tests` job failed from 2026-11-19, SPRINT 236). Both the test PHP server (`config.php`, only under `AMS_TEST_MODE`) and the fixture pool (`lib/db.js`) now set `STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`, so a fixture that omits a required column fails locally. Give every NOT NULL column without a default a value in a new fixture.
+- **Strict SQL mode, like production.** `config.php` adds strict mode to every connection (2026-11-29), so XAMPP, CI and the live host refuse the same values; `lib/db.js` does the same for fixtures.
 - **`ams_db` is never touched.** `backend/config.php` and `backend/cors.php` skip `config.env.php` when `AMS_TEST_MODE=1` (its constants would otherwise pin the dev database), and `config.php` answers 500 unless `DB_NAME` ends in `_test`. Apache and production never set `AMS_TEST_MODE`.
 - The test config itself refuses a database name that does not end in `_test`.
 - **Seed data uses `@demo.example` only** (fake domain, never a real mailbox). The test server sets `DEVICE_OTP_BYPASS_DOMAINS=demo.example`, so those accounts skip the device sign-in code; `ams_skips_device_otp()` in `config.php` is always false in production.
@@ -205,6 +205,7 @@ Webhooks: `sendWebhook(event, opts)` signs with the test secret (`whsk_test_suit
 | `login_unlock.test.js` | 7 | Locked accounts are marked on the Users list; unlock is admin only, keeps the password and is refused when not locked; an admin password reset ends the wait |
 | `email_change.test.js` | 8 | An email change needs the current password, is throttled, saves nothing when refused and does not reveal taken addresses |
 | `chat_notices.test.js` | 7 | The admin writes first; one unread notice per conversation, cleared on read, no message text in it, none for a refused message |
+| `bad_input.test.js` | 174 | Every endpoint, with field names read from its source, gets wrong types, huge text, impossible dates and absurd numbers: no 500, no PHP warning, no oversized text stored |
 | `sign_in_hardening.test.js` | 13 | Session tokens and sign-in codes stored only as hashes (a stored value or an old plain row signs nobody in), 90-day device trust, devices forgotten on a password change or admin reset, expired ones purged |
 | `scheduled_jobs.test.js` | 16 | Which jobs are needed, the 48 h / 15 min / 1 h limits, each cron script stamping its run, the first visit of the day doing the daily clean-up once, the `check_environment.php` warning, stamps kept out of public settings, a log over 5 MB rotated by the sweep |
 | `data_integrity.test.js` | 16 | Data health check: admin only; the seed data is clean; each check flags one bad row and nothing else (live holds, part-paid and cancelled bills, fresh checkouts, normal surcharge rent are left alone); 10 items named; the CLI exit code; the daily sweep raises, refreshes and resolves one admin notice. |
