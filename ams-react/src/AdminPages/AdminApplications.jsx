@@ -459,7 +459,8 @@ const AdminApplications = () => {
     setIsApproving(true);
     try {
       const res = await api.post('/update_tenant_status.php', { id: approveTarget.id, status: 'Approved' });
-      if (!res.data.success) throw new Error(apiErrorMessage(res, 'Failed to approve the application.'));
+      // A refusal arrives as 200 + success:false; report it here so the server's reason is kept.
+      if (!res.data.success) { toast.error(apiErrorMessage(res, 'Failed to approve the application.')); return; }
       setApproveTarget(null);
       setShowProfileModal(false);
       await fetchApplications();
@@ -481,7 +482,7 @@ const AdminApplications = () => {
       body.append('message', scheduleMessage);
       if (scheduleAttachment) body.append('attachment', scheduleAttachment);
       const res = await api.post('/schedule_move_in.php', body, { headers: { 'Content-Type': 'multipart/form-data' } });
-      if (!res.data.success) throw new Error(apiErrorMessage(res, 'Could not send the move-in notice.'));
+      if (!res.data.success) { toast.error(apiErrorMessage(res, 'Could not send the move-in notice.')); return; }
       setScheduleTarget(null); setScheduleDate(''); setScheduleMessage(''); setScheduleAttachment(null);
       setShowProfileModal(false); fetchApplications();
     } catch (err) {
