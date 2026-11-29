@@ -1,4 +1,5 @@
 require('dotenv').config();
+const crypto = require('crypto');
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -65,13 +66,14 @@ createPool();
 
 // The session behind a token, or null: the same rule as get_authenticated_user()
 // in backend/config.php (live role and archive state from `users`, unexpired).
+// The table holds the token's SHA-256 (session_token_hash()).
 async function sessionUser(token) {
     if (typeof token !== 'string' || !/^[0-9a-f]{64}$/i.test(token)) return null;
     const [rows] = await pool.execute(
         `SELECT s.user_id, u.role
            FROM sessions s JOIN users u ON u.id = s.user_id
           WHERE s.token = ? AND s.expires_at > NOW() AND u.is_archived = 0`,
-        [token],
+        [crypto.createHash('sha256').update(token).digest('hex')],
     );
     return rows.length ? { id: Number(rows[0].user_id), role: rows[0].role } : null;
 }

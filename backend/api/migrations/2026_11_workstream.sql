@@ -1222,3 +1222,14 @@ JOIN `ams_contract_link_candidates` candidates ON candidates.`contract_id` = lc.
  WHERE lc.`rent_application_id` IS NULL;
 
 DROP TEMPORARY TABLE IF EXISTS `ams_contract_link_candidates`;
+
+-- ===== sign_in_hardening =====
+-- users.login_otp holds the SHA-256 of the emailed sign-in code (login.php,
+-- verify_device.php). A plain code still waiting is cleared: sign in again.
+UPDATE `users` SET `login_otp` = NULL, `login_otp_expires_at` = NULL WHERE `login_otp` IS NOT NULL AND CHAR_LENGTH(`login_otp`) < 64;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'login_otp' AND character_maximum_length < 64) > 0,
+  'ALTER TABLE `users` MODIFY COLUMN `login_otp` char(64) DEFAULT NULL', 'DO 0');
+PREPARE ams_stmt FROM @s; EXECUTE ams_stmt; DEALLOCATE PREPARE ams_stmt;
+-- sessions.token now holds the SHA-256 of the browser's token (config.php
+-- session_token_hash()). Rows written before cannot match any more, so
+-- everyone signs in again once; the daily clean-up removes them as they expire.

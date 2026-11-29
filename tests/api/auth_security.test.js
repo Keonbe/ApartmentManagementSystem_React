@@ -12,7 +12,14 @@ const VERIFIED = 'vera.verified@gmail.com';
 
 // An empty Cookie header keeps lib/api.js from marking this device as trusted.
 const loginAs = (email) => api('login.php', { headers: { Cookie: '' }, json: { email_address: email, password: 'tenant123' } });
-const otpOf = async () => (await one('SELECT login_otp FROM users WHERE email_address = ?', [VERIFIED])).login_otp;
+const storedCode = async () => (await one('SELECT login_otp FROM users WHERE email_address = ?', [VERIFIED])).login_otp;
+// Only the hash is stored and the test server sends no email, so the test puts a
+// code of its own in place of the one just issued.
+const CODE = '424242';
+const otpOf = async () => {
+  await q('UPDATE users SET login_otp = SHA2(?, 256) WHERE email_address = ?', [CODE, VERIFIED]);
+  return CODE;
+};
 
 beforeAll(async () => {
   await q(`INSERT INTO users (id, first_name, last_name, contact_no, gender, email_address, password, role, verification_token)
@@ -56,7 +63,7 @@ describe('device sign-in code', () => {
     const res = await loginAs(VERIFIED);
     expect(res.body.status).toBe('device_verification_required');
     expect(res.body.sessionToken).toBeUndefined();
-    expect(await otpOf()).toMatch(/^\d{6}$/);
+    expect(await storedCode()).toMatch(/^[a-f0-9]{64}$/);
   });
 
   it('a wrong code is refused and counted; three misses lock the code', async () => {

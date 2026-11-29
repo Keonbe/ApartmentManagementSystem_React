@@ -85,7 +85,9 @@ describe('first sign-in', () => {
     expect(asked.body.status).toBe('device_verification_required');
     expect((await one('SELECT last_login_at FROM users WHERE id = ?', [id])).last_login_at).toBeNull();
 
-    const { login_otp: otp } = await one('SELECT login_otp FROM users WHERE id = ?', [id]);
+    // Only the hash is stored: put a known code in place of the emailed one.
+    const otp = '135790';
+    await q('UPDATE users SET login_otp = SHA2(?, 256) WHERE id = ?', [otp, id]);
     const verified = await api('verify_device.php', { json: { email_address: email, otp } });
     expect(verified.body.valid).toBe(true);
     expect(verified.body.user.first_login).toBe(true);

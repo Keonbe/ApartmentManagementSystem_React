@@ -109,6 +109,8 @@ sequenceDiagram
 | `read_json_input($array_keys)` | The JSON request body as an array. Empty body is `[]`; a body that is not a JSON object, or a top-level field that is an array where the endpoint expects one value, gets **400** `{success:false, message, field}` before any cast (so no "Array to string conversion" warning or `trim()` 500). `$array_keys` lists the fields that really are lists (`channels`, `rules`, `ids`, `payments`, `items`, `deductions`, `vehicle_types`, `preferences`); `'*'` accepts any (settings and contract-template documents). Used by every JSON endpoint |
 
 > [!IMPORTANT]
+> The database keeps only the SHA-256 of a session token and of an emailed sign-in code (2026-11-29). A password change or reset, a role change and archiving end sessions and forget trusted devices.
+>
 > The session token is the sole proof of identity. `config.php` overwrites any `X-User-Id` / `X-Admin-Id` header from the verified session before an endpoint runs (and removes them when there is no session), and the frontend no longer sends them. Never trust a client-supplied id for authorization.
 
 ---
@@ -1244,7 +1246,7 @@ Endpoints added or split out after the modules above were written (verified agai
 
 | Endpoint | Auth | Request | Response / errors | Effects |
 |---|---|---|---|---|
-| `POST` [verify_device.php](../../backend/api/verify_device.php) | public (login flow) | `email_address`, `otp` (6 digits) | `{valid:true, role, user, sessionToken}` (`user.first_login` as in `login.php`: the sign-in is recorded here, not when the code is sent) + `ams_trusted_device` cookie (1 year); wrong / expired code is HTTP 200 `valid:false`; 400 malformed | Clears the code, inserts `trusted_devices`, creates the session; 3 wrong tries lock the code; log `auth` "Verified New Device" / "Wrong Sign-in Code" (2026-11-19) |
+| `POST` [verify_device.php](../../backend/api/verify_device.php) | public (login flow) | `email_address`, `otp` (6 digits) | `{valid:true, role, user, sessionToken}` (`user.first_login` as in `login.php`: the sign-in is recorded here, not when the code is sent) + `ams_trusted_device` cookie (90 days); the code is compared as a SHA-256; wrong / expired code is HTTP 200 `valid:false`; 400 malformed | Clears the code, inserts `trusted_devices`, creates the session; 3 wrong tries lock the code; log `auth` "Verified New Device" / "Wrong Sign-in Code" (2026-11-19) |
 | `GET` / `POST` [login_otp_settings.php](../../backend/api/login_otp_settings.php) | admin | GET `?q`, `?filter=all|active|past|non_tenant|custom`, `?page` (20 per page); POST `set_global` (`enabled`), `set_user` (`user_id`, `mode` `default` / `on` / `off`), `clear_overrides`, `set_email_verification` (`enabled` bool: new accounts must open the emailed link before signing in) | `{enabled, email_verification, counts, users[], total, page, per_page}`; 404; 422 | `system_settings.login_otp_enabled`, `email_verification_enabled`, `users.login_otp_mode`; log `auth` |
 | `POST` [verify_email.php](../../backend/api/verify_email.php) | public | `token` (64 hex) | `{success}`; unknown / used token is HTTP 200 `success:false`; 400 malformed; 429 after 30 tries an hour per address (2026-11-18) | Sets `email_verified_at`, clears the token |
 | `GET` [get_glass_backgrounds.php](../../backend/api/get_glass_backgrounds.php) | admin | `kind` `glass` / `preview` | `{backgrounds, limit}` | none |

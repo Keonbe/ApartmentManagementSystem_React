@@ -1574,12 +1574,23 @@ function refund_paid_charge($conn, $user_id, $invoice_id, $amount, $label, $reas
 // function that actually proves who is calling, via the random token
 // login.php issues into the `sessions` table.
 
+// sessions.token holds the SHA-256 of the token the browser keeps, so a copy of
+// the table (a backup, an export) signs nobody in. Every lookup hashes what the
+// client sent; websocket-server/server.js does the same.
+function session_token_hash($token) {
+    return hash('sha256', (string)$token);
+}
+
+// How long a device stays trusted after its emailed sign-in code was accepted.
+const TRUSTED_DEVICE_DAYS = 90;
+
 // Creates a session row for a freshly-authenticated user and returns the
 // opaque token to hand back to the client. Tokens last 7 days.
 function create_session($conn, $user_id, $role) {
     $token = bin2hex(random_bytes(32));
+    $stored = session_token_hash($token);
     $stmt = $conn->prepare("INSERT INTO sessions (token, user_id, role, expires_at) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY))");
-    $stmt->bind_param("sis", $token, $user_id, $role);
+    $stmt->bind_param("sis", $stored, $user_id, $role);
     $stmt->execute();
     $stmt->close();
     return $token;
@@ -1627,6 +1638,8 @@ function get_authenticated_user($conn) {
     if (!$token) return null;
     if (array_key_exists($token, $cache)) return $cache[$token];
 
+    $stored = session_token_hash($token);
+
     // Role and archive state come from users, live — not from the session row.
     // sessions.role is a snapshot taken at login, so trusting it meant a demoted
     // admin kept admin access, and an archived tenant kept logging in, for up to
@@ -1634,7 +1647,7 @@ function get_authenticated_user($conn) {
     $stmt = $conn->prepare("SELECT s.user_id, u.role, u.is_archived
                             FROM sessions s JOIN users u ON u.id = s.user_id
                             WHERE s.token = ? AND s.expires_at > NOW()");
-    $stmt->bind_param("s", $token);
+    $stmt->bind_param("s", $stored);
     $stmt->execute();
     $row = $stmt->get_result()->fetch_assoc();
     $stmt->close();
@@ -1645,7 +1658,7 @@ function get_authenticated_user($conn) {
 
     if ((int)$row['is_archived'] === 1) {
         $del = $conn->prepare("DELETE FROM sessions WHERE token = ?");
-        $del->bind_param("s", $token);
+        $del->bind_param("s", $stored);
         $del->execute();
         $del->close();
         return $cache[$token] = null;
@@ -1653,7 +1666,7 @@ function get_authenticated_user($conn) {
 
     // At most once a minute per session: this runs on every request.
     $touch = $conn->prepare("UPDATE sessions SET last_seen_at = NOW() WHERE token = ? AND last_seen_at < NOW() - INTERVAL 60 SECOND");
-    $touch->bind_param("s", $token);
+    $touch->bind_param("s", $stored);
     $touch->execute();
     $touch->close();
 
@@ -4002,10 +4015,18 @@ function anonymize_user($conn, $user_id, $admin_id) {
     return ['counts' => $counts, 'files' => $left];
 }
 
+// Signs the user out everywhere (except $keep_token) and forgets their trusted
+// devices, so the next sign-in on any device asks for a code again. Returns the
+// number of sessions ended.
 function revoke_user_sessions($conn, $user_id, $keep_token = null) {
+    $devices = $conn->prepare("DELETE FROM trusted_devices WHERE user_id = ?");
+    $devices->bind_param("i", $user_id);
+    $devices->execute();
+    $devices->close();
     if ($keep_token) {
+        $stored = session_token_hash($keep_token);
         $stmt = $conn->prepare("DELETE FROM sessions WHERE user_id = ? AND token <> ?");
-        $stmt->bind_param("is", $user_id, $keep_token);
+        $stmt->bind_param("is", $user_id, $stored);
     } else {
         $stmt = $conn->prepare("DELETE FROM sessions WHERE user_id = ?");
         $stmt->bind_param("i", $user_id);
@@ -6513,6 +6534,7 @@ function run_notification_sweep($conn, $force = false) {
 
     // Expired sessions are never read again; drop them once a day.
     $conn->query("DELETE FROM sessions WHERE expires_at < NOW() - INTERVAL 1 DAY");
+    $conn->query("DELETE FROM trusted_devices WHERE created_at < NOW() - INTERVAL " . TRUSTED_DEVICE_DAYS . " DAY");
 
     $result = [
         'ran' => true,

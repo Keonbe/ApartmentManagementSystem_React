@@ -18,7 +18,8 @@ if ($user) {
 }
 if ($token) {
     $stmt = $conn->prepare("DELETE FROM sessions WHERE token = ?");
-    $stmt->bind_param("s", $token);
+    $stored = session_token_hash($token);
+    $stmt->bind_param("s", $stored);
     $stmt->execute();
     $stmt->close();
 }

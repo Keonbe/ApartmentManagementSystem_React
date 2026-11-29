@@ -508,7 +508,8 @@ CREATE TABLE `users` (
   `anonymized_at` datetime DEFAULT NULL,
   `email_verified_at` datetime DEFAULT NULL,
   `verification_token` varchar(64) DEFAULT NULL,
-  `login_otp` varchar(6) DEFAULT NULL,
+  -- SHA-256 of the emailed sign-in code (2026_11_workstream.sql, sign_in_hardening).
+  `login_otp` char(64) DEFAULT NULL,
   `login_otp_expires_at` datetime DEFAULT NULL,
   `login_otp_attempts` tinyint(3) unsigned NOT NULL DEFAULT 0,
   -- 'default' follows the login_otp_enabled setting; 'on' / 'off' override it for this account.

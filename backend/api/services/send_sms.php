@@ -282,7 +282,7 @@ function semaphore_account_balance($conn) {
             'cached'         => false,
         ];
         $dir = dirname($cache_file);
-        if (is_dir($dir) || @mkdir($dir, 0777, true)) {
+        if (is_dir($dir) || @mkdir($dir, 0755, true)) {
             @file_put_contents($cache_file, json_encode([
                 'key_hash'       => $key_hash,
                 'checked_ts'     => time(),
@@ -372,7 +372,7 @@ function _sms_daily_cap_left($conn) {
 //  Never fatal — a demo artefact must not be able to break a send.
 function write_mock_outbox($channel, $extension, $contents) {
     $dir = __DIR__ . '/../../logs/notification_outbox';
-    if (!is_dir($dir) && !@mkdir($dir, 0777, true)) return null;
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) return null;
 
     $name = date('Ymd-His') . '-' . $channel . '-' . substr(bin2hex(random_bytes(4)), 0, 6) . '.' . $extension;
     $path = $dir . '/' . $name;

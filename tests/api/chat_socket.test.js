@@ -74,7 +74,7 @@ describe('connecting', () => {
   });
 
   it('refuses an expired session and an archived user', async () => {
-    await q("UPDATE sessions SET expires_at = NOW() - INTERVAL 1 MINUTE WHERE token = ?", [jose]);
+    await q("UPDATE sessions SET expires_at = NOW() - INTERVAL 1 MINUTE WHERE token = SHA2(?, 256)", [jose]);
     await expect(connect(jose)).rejects.toThrow('unauthorized');
     const fresh = await loginAs('jose');
     await q("UPDATE users SET is_archived = 1 WHERE id = ?", [JOSE]);

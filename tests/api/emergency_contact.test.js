@@ -91,7 +91,7 @@ describe('profile.php emergency contact', () => {
   const profile = async (token) => (await api('profile.php', { token })).body.data;
   const save = async (token, extra) => {
     const p = await profile(token);
-    const email = (await one('SELECT email_address FROM users WHERE id = (SELECT user_id FROM sessions WHERE token = ?)', [token])).email_address;
+    const email = (await one('SELECT email_address FROM users WHERE id = (SELECT user_id FROM sessions WHERE token = SHA2(?, 256))', [token])).email_address;
     return api('profile.php', { token, json: {
       email, firstName: p.first_name, middleName: p.middle_name || '', lastName: p.last_name, suffix: p.suffix || '',
       contactNo: p.contact_no || '', gender: p.gender || '', ...extra,

@@ -216,7 +216,7 @@ export default function LoginOtpPanel() {
           )}
         </div>
         <Callout tone="slate" icon={faCircleInfo}>
-          A device that passed the code once is trusted for a year and is not asked again. Administrators are never asked.
+          A device that passed the code once is trusted for 90 days, until the password changes. Administrators are never asked.
           Turning codes off makes a stolen password enough to sign in, so keep it on unless email is not reaching tenants.
         </Callout>
         {notice && (

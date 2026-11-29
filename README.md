@@ -30,7 +30,7 @@ A full-featured Apartment Management System for tenant self-service and day-to-d
 - Rent for a partial month is worked out by the manager; the system bills whole months.
 - Live chat updates need the Node chat server; without it, messages appear on refresh.
 - Long lists (invoices, requests, visitors) are not paged and will slow down as records grow.
-- Sign-in hardening is unfinished: see the open security rows in `SPRINT.md` (145, 171, 172, 176) before real use.
+- Administrators are not asked for a device code, and the seeded password must be changed by hand at go-live: see the open security rows in `SPRINT.md` (145, 171, 176).
 
 ---
 

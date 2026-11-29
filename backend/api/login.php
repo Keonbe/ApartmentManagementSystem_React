@@ -151,7 +151,7 @@ $isAdmin = ($user['role'] === 'admin');
 $trusted = $isAdmin || ams_skips_device_otp($user['email_address']) || !login_needs_device_code($conn, (int)$user['id']); // Admins, non-production demo accounts and accounts with codes switched off skip device OTP.
 if (!$isAdmin && preg_match('/^[a-f0-9]{64}$/i', $deviceToken)) {
     $hash = hash('sha256', $deviceToken);
-    $device = $conn->prepare('SELECT id FROM trusted_devices WHERE user_id = ? AND device_token = ? LIMIT 1');
+    $device = $conn->prepare('SELECT id FROM trusted_devices WHERE user_id = ? AND device_token = ? AND created_at > NOW() - INTERVAL ' . TRUSTED_DEVICE_DAYS . ' DAY LIMIT 1');
     $uid = (int)$user['id']; $device->bind_param('is', $uid, $hash); $device->execute();
     $trustedRow = $device->get_result()->fetch_assoc(); $device->close();
     if ($trustedRow) {
@@ -161,10 +161,11 @@ if (!$isAdmin && preg_match('/^[a-f0-9]{64}$/i', $deviceToken)) {
     }
 }
 if (!$trusted) {
-    $otpStmt = $conn->prepare("UPDATE users SET login_otp = LPAD(FLOOR(RAND() * 1000000), 6, '0'), login_otp_expires_at = DATE_ADD(NOW(), INTERVAL 15 MINUTE), login_otp_attempts = 0 WHERE id = ?");
-    $uid = (int)$user['id']; $otpStmt->bind_param('i', $uid); $otpStmt->execute(); $otpStmt->close();
-    $loadOtp = $conn->prepare('SELECT login_otp FROM users WHERE id = ?'); $loadOtp->bind_param('i', $uid); $loadOtp->execute();
-    $otp = (string)$loadOtp->get_result()->fetch_assoc()['login_otp']; $loadOtp->close();
+    // Only the code's SHA-256 is stored; the code itself goes to the email.
+    $otp = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $otpHash = hash('sha256', $otp);
+    $otpStmt = $conn->prepare("UPDATE users SET login_otp = ?, login_otp_expires_at = DATE_ADD(NOW(), INTERVAL 15 MINUTE), login_otp_attempts = 0 WHERE id = ?");
+    $uid = (int)$user['id']; $otpStmt->bind_param('si', $otpHash, $uid); $otpStmt->execute(); $otpStmt->close();
     require_once __DIR__ . '/auth_email.php';
     $safeOtp = htmlspecialchars($otp, ENT_QUOTES, 'UTF-8');
     $otpHtml = '<!doctype html><html><body style="margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#1e293b;padding:1px">'
