@@ -258,6 +258,7 @@ Admin user management — list, edit, reset password, set role, archive/unarchiv
 |--------|-------------------|-------|
 | `update` | `first_name`, `last_name`, `email`, etc. | Valid, unused email; PH mobile format; values stored exactly as typed |
 | `reset_password` | `new_password` | Min 8 chars; ends the user's sessions |
+| `unlock` | — | Clears the account's failed sign-in attempts; `409` if it is not locked. GET marks such accounts `is_locked` |
 | `set_role` | `role` (`user` or `admin`) | Max 3 active admins; last admin can't be demoted; archived accounts can't be promoted; ends the user's sessions |
 | `delete` | — | Soft-archives (sets `is_archived=1`); cannot archive admins; ends the user's sessions |
 | `unarchive` | — | Restores archived user (`409` if not archived, or if the account was anonymized) |

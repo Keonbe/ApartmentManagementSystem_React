@@ -374,6 +374,12 @@ Reviewed after the chat module (PR #8) and the SMS/email pipeline landed. **Open
 
 ---
 
+## 6g. Admin Unlock of a Locked Sign-in (2026-11-28)
+
+`manage_users.php` `unlock` (admin session) clears one account's `login_attempts`; an admin password reset does the same. The limits are unchanged, the password is not touched, each use is logged, and an admin cannot do it to their own account. Because the same rows count toward the per-IP limit, unlocking also takes that account's failures off the address they came from.
+
+---
+
 ## 7. Correct & Secure Implementations
 
 These are done right — do not regress them.

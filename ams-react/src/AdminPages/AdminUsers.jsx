@@ -4,7 +4,7 @@ import Header from '../Components/AdminDashboardHeader';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faSearch, faEdit, faKey, faTrash, faTimes, faUserShield, faUser,
-  faCheck, faExclamationTriangle,
+  faCheck, faExclamationTriangle, faUnlock,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../api/axiosConfig';
 import { LIMITS, checkEmail, checkNewPassword, checkPersonName, checkPhMobile, normalizeEmail, toPhLocal10, toPhE164 } from '../utils/validation';
@@ -201,6 +201,16 @@ const AdminUsers = () => {
     finally { setSaving(false); }
   };
 
+  const handleUnlock = async (user) => {
+    if (!(await askConfirm(`Unlock ${personName(user)}? Their failed sign-in attempts are cleared so they can try again now. The password is not changed.`, { confirmLabel: 'Unlock' }))) return;
+    try {
+      const res = await api.post('/manage_users.php', { action: 'unlock', user_id: user.id });
+      if (res.data.success) showToast(res.data.message);
+      else showToast(res.data.message, 'error');
+    } catch (err) { showToast(apiErrorMessage(err, 'Failed to unlock the account.'), 'error'); }
+    await fetchUsers();
+  };
+
   const handleSetRole = async (user, newRole) => {
     const verb = newRole === 'admin' ? 'grant admin access to' : 'revoke admin access from';
     if (!(await askConfirm(`Are you sure you want to ${verb} ${personName(user)}? They will be signed out and must sign in again.`))) return;
@@ -281,6 +291,12 @@ const AdminUsers = () => {
             className={`${iconSize} rounded-control bg-slate-100 hover:bg-amber-100 hover:text-amber-600 text-slate-600 flex items-center justify-center border-0 cursor-pointer transition-colors`}>
             <FontAwesomeIcon icon={faKey} className="text-xs" />
           </button>
+          {u.is_locked && (
+            <button onClick={() => handleUnlock(u)} title="Unlock sign-in (too many failed attempts)" aria-label="Unlock sign-in"
+              className={`${iconSize} rounded-control bg-red-50 hover:bg-red-100 text-red-700 flex items-center justify-center border-0 cursor-pointer transition-colors`}>
+              <FontAwesomeIcon icon={faUnlock} className="text-xs" />
+            </button>
+          )}
           <button
             onClick={() => handleSetRole(u, u.role === 'admin' ? 'user' : 'admin')}
             title={u.role === 'admin' ? 'Revoke Admin' : 'Promote to Admin'}

@@ -4199,6 +4199,23 @@ function guest_chat_email_link($conn, $inquiry_id, $kind = 'resume') {
     }
 }
 
+// The accounts the throttle above is refusing right now (the admin Users page),
+// as [lower-case email => true]. One query for all of them.
+function locked_login_emails($conn) {
+    $res = $conn->query("SELECT email, MAX(c) AS from_one_ip, SUM(c) AS from_all
+        FROM (SELECT email, ip_address, COUNT(*) AS c FROM login_attempts
+              WHERE attempt_time > DATE_SUB(NOW(), INTERVAL " . LOGIN_LOCKOUT_MINUTES . " MINUTE)
+              GROUP BY email, ip_address) per_ip
+        GROUP BY email");
+    $locked = [];
+    while ($res && $row = $res->fetch_assoc()) {
+        if ((int)$row['from_one_ip'] >= LOGIN_MAX_FAILURES_PER_ACCOUNT_IP || (int)$row['from_all'] >= LOGIN_MAX_FAILURES_PER_ACCOUNT) {
+            $locked[strtolower(trim((string)$row['email']))] = true;
+        }
+    }
+    return $locked;
+}
+
 function clear_login_failures($conn, $email) {
     $email = strtolower(trim((string)$email));
     $stmt = $conn->prepare("DELETE FROM login_attempts WHERE email = ?");

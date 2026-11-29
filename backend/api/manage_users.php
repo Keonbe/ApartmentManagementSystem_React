@@ -29,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         FROM users
         ORDER BY role DESC, first_name, last_name
     ");
+    $locked = locked_login_emails($conn);
     $users = [];
     while ($row = $result->fetch_assoc()) {
         $users[] = [
@@ -43,6 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'role'         => $row['role'],
             'is_archived'  => (int)($row['is_archived'] ?? 0),
             'is_anonymized' => !empty($row['anonymized_at']),
+            'is_locked'    => isset($locked[strtolower(trim((string)$row['email_address']))]),
             'is_self'      => (int)$row['id'] === $admin_id,
         ];
     }
@@ -126,8 +128,21 @@ switch ($action) {
         $stmt->execute();
         $stmt->close();
         $ended = revoke_user_sessions($conn, $user_id);
+        // The new password works at once, not after the failed-attempt wait.
+        clear_login_failures($conn, $target['email_address']);
         log_activity($conn, $admin_id, 'user', 'Reset User Password', "Reset password for $target_label; $ended session(s) signed out");
         echo json_encode(["success" => true, "message" => "Password reset. The user has been signed out everywhere."]);
+        break;
+
+    case 'unlock':
+        // Ends the wait after too many failed sign-ins. The password is unchanged,
+        // and the per-device limit on other accounts still applies.
+        if (empty(locked_login_emails($conn)[strtolower(trim((string)$target['email_address']))])) {
+            fail(409, "This account is not locked.");
+        }
+        clear_login_failures($conn, $target['email_address']);
+        log_activity($conn, $admin_id, 'user', 'Unlocked Sign-in', "Cleared the failed sign-in attempts of $target_label");
+        echo json_encode(["success" => true, "message" => "Account unlocked. They can sign in again."]);
         break;
 
     case 'set_role':
