@@ -700,4 +700,4 @@ The philosophy is straightforward:
 ---
 
 *Last updated: September 2026 — verified against the live repo (lint status, DB engine, endpoint count) before the corrections above were applied
-*Related: [CI/CD Expansion & Enhancement Guide](cicd_expansion_guide.md) · [Deployment Guide](localhost_to_production.md) · [External Services Matrix](../documentation/external_services.md) · [Security Audit](../audits/security_audit.md) · [Development Backlog](../planning/todo.md)*
+*Related: [CI/CD Expansion & Enhancement Guide](cicd_expansion_guide.md) · [Deployment Guide](localhost_to_production.md) · [External Services Matrix](../documentation/external_services.md) · Security Audit · [Development Backlog](../planning/todo.md)*

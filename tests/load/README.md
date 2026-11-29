@@ -18,7 +18,7 @@ It runs about two minutes. Options (environment variables): `LOAD_RUNS` (15), `L
 
 Reading the numbers:
 
-- It is **not** a concurrency test: `php -S` is single-threaded and requests run one at a time. It shows cost per request as data grows. For simultaneous users use k6 on a real Apache server (see [`docs/audits/2026-11-10_real_world_test_guide.md`](../../docs/audits/2026-11-10_real_world_test_guide.md) §2).
+- It is **not** a concurrency test: `php -S` is single-threaded and requests run one at a time. It shows cost per request as data grows. For simultaneous users use k6 on a real Apache server (see `docs/audits/2026-11-10_real_world_test_guide.md` §2).
 - Queries per call come from MySQL's server-wide `Questions` counter. Stop other things using the same MySQL server while it runs, or the counts rise.
-- Compare runs on the same machine. The latest result and its reading are in [`docs/audits/2026-11-13_load_check.md`](../../docs/audits/2026-11-13_load_check.md).
+- Compare runs on the same machine. The latest result and its reading are in `docs/audits/2026-11-13_load_check.md`.
 - It needs MariaDB's Sequence engine (`seq_1_to_N`), which XAMPP's MariaDB has. MySQL 8 does not; there, replace the `seq_1_to_N` tables in `seedVolume()` with a recursive CTE.

@@ -76,4 +76,4 @@ Open **Maintenance**. A request goes *Pending*, then *In Progress*, then *Comple
 - Moving in and out, deposits: [move_in_move_out_design.md](../features/move_in_move_out_design.md)
 - Settings and what they do: Other Settings in the app; [system_design.md](system_design.md)
 - Backups and restoring: [backup_and_restore.md](../deployment/backup_and_restore.md)
-- What the system does not do, and who covers it: [2026-11-12_panel_policy_gap_audit.md](../audits/2026-11-12_panel_policy_gap_audit.md) Part B
+- What the system does not do, and who covers it: `2026-11-12_panel_policy_gap_audit.md` Part B

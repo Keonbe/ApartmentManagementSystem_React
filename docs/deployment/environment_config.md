@@ -1,6 +1,6 @@
 # Environment Configuration — Local (XAMPP) and Production
 
-> **Changed:** 2026-11-06 (Railway material removed; it was dropped 2026-09-20) · **Related:** [security_audit.md](../audits/security_audit.md) (C-3, E-1, E-5)
+> **Changed:** 2026-11-06 (Railway material removed; it was dropped 2026-09-20) · **Related:** `security_audit.md` (C-3, E-1, E-5)
 
 This page covers how AMS chooses its settings in each environment, and what changed when a production domain went live. For the build/run targets (local, self-hosted), the guardrails and the `DEPLOYMENT_ID` claim, see [dual-deployment-environment-plan.md](dual-deployment-environment-plan.md).
 

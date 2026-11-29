@@ -74,7 +74,7 @@ Status after Phases 1-5, the Q13/Q22 follow-up and the Q26 backup runbook: **30 
 
 ## Answers to tighten before defense (panel audit, 2026-11-12)
 
-From [`2026-11-12_panel_policy_gap_audit.md`](../audits/2026-11-12_panel_policy_gap_audit.md) Part C.4: places where a spoken answer or a doc line contradicts the code or another doc. Each needs the wording fixed or the code changed, not defended as is.
+From `2026-11-12_panel_policy_gap_audit.md` Part C.4: places where a spoken answer or a doc line contradicts the code or another doc. Each needs the wording fixed or the code changed, not defended as is.
 
 | Statement | What the code or another doc says | Fix |
 |---|---|---|

@@ -43,7 +43,6 @@ System documentation lives in [docs/](docs). The first two entries are the autho
   - [Panelist Feature Checklist](docs/features/panelist_feature_checklist.md) — Scope and completion status of every panel requirement.
   - [Module Verification Guide](docs/documentation/module_verification_guide.md) — Audited modules: API contracts, workflows, and test cases.
   - [Consolidated TODO](docs/planning/todo.md) — The open-work list (backend, security, deployment, testing).
-  - [Security Audit & Hardening](docs/audits/security_audit.md) — Findings, fixes, and open risks.
 - **System architecture & design:**
   - [System Design Specification](docs/documentation/system_design.md) — Data model, workflows, routes, and API inventory.
   - [Database Schema Reference](docs/documentation/database_schema.md) — ER diagram, table-by-table reference, and migration files.
@@ -288,4 +287,4 @@ The admin account is created by [SetupDB.sql](backend/api/migrations/SetupDB.sql
 - **Uploads:** extension + MIME allowlists; private files are served only through `download_file.php`.
 - **Audit logging:** `log_activity()` into `activity_logs` for every write.
 - **Secrets:** real credentials live only in the gitignored `backend/config.env.php` or environment variables (and the optional `websocket-server/.env`); templates ending in `.example` hold placeholders only.
-- **Security hardening:** prepared statements throughout, strict input validation, CSRF/CORS protections, error-sanitization, and rate-limiting. Detailed threat model in [docs/audits/security_audit.md](docs/audits/security_audit.md).
+- **Security hardening:** prepared statements throughout, strict input validation, CSRF/CORS protections, error-sanitization, and rate-limiting.

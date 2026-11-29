@@ -67,7 +67,7 @@ AMS does not claim a new technique. Its contribution is a set of rules that a sm
 | 4 | **The deposit is settled by itemized lines, and the tenant can contest them.** | Unpaid rent, damage and utilities are separate lines; under RA 9653 Sec. 7 nothing else is kept except rent for unserved notice days (lowered only with a reason), and the rest is returned with any bank interest; the tenant can request one review within a set time. | `settle_deposit()`, `apply_deposit_to_invoices()` (bills paid from the deposit, shortfall on a "Move-out balance" invoice), `deposit_deductions`, `deposit_reviews`; `tests/api/deposit_*.test.js`, `move_out_settlement.test.js` |
 | 5 | **Prepaid rent is a ledger, not a note.** A tenant can pay months ahead; each month is used as it comes due, and months not reached are returned at move-out. | `advance_credits` rows move from reserved to used or refund-due, and unpaid advances lapse. At move-out the refund request for the unused months opens by itself. | `advance_payment.php`, `end_tenancy()`; `tests/api/invoice_refund.test.js` (advance credits at move-out) |
 
-What AMS does **not** claim: new cryptography, a new payment protocol, accounting or tax software, or support for more than one property. See [panel_policy_gap_audit](../audits/2026-11-12_panel_policy_gap_audit.md) Part B for the stated limits.
+What AMS does **not** claim: new cryptography, a new payment protocol, accounting or tax software, or support for more than one property. See `panel_policy_gap_audit` Part B for the stated limits.
 
 ---
 

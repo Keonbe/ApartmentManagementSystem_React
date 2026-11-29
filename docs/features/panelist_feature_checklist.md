@@ -489,7 +489,7 @@ flowchart TD
 
 > Related Docs: [chat_design.md](chat_design.md) (read its "As built" section)
 >
-> The Socket.IO server authenticates connections since 2026-11-13 (session token on connect, sender from the session; see [chat_design.md](chat_design.md) "Security" and [security_audit.md §6e](../audits/security_audit.md) CH-1). Any signed-in user can still message any other (CH-3, SPRINT 167).
+> The Socket.IO server authenticates connections since 2026-11-13 (session token on connect, sender from the session; see [chat_design.md](chat_design.md) "Security" and security_audit.md §6e CH-1). Any signed-in user can still message any other (CH-3, SPRINT 167).
 
 - [ ] **7.1 Admin → Tenant Messaging** 🔧 — Admin replies from the `/admin-messages` inbox (`AdminMessages.jsx`, socket or `send_message.php`); cannot yet start a thread with a tenant who hasn't written first
 - [x] **7.2 Tenant → Admin Messaging** ✅ — `ChatWidget.jsx` "support chat" opens the admin thread (`get_admin_user.php`), live over Socket.IO with HTTP fallback
@@ -623,7 +623,7 @@ flowchart TD
 
 ## Delimitations, Limitations and Defended Gaps
 
-Source: [`2026-11-12_panel_policy_gap_audit.md`](../audits/2026-11-12_panel_policy_gap_audit.md) Part B (full wording and justification there). A ✅ above means the feature is built, not that it covers everything a property office does; these are the edges, each with what covers it off-system.
+Source: `2026-11-12_panel_policy_gap_audit.md` Part B (full wording and justification there). A ✅ above means the feature is built, not that it covers everything a property office does; these are the edges, each with what covers it off-system.
 
 **Delimitations (chosen not to cover):** DE-1 one property of about 15–100 units, no multi-building or multi-owner · DE-2 one login per unit, other occupants are household members without accounts · DE-3 no separate owner or accountant role, the admin does all office work · DE-4 not an accounting or tax system, no BIR official receipts or general ledger · DE-5 no tenant screening or credit check · DE-6 utility readings are entered by the admin, no metering · DE-7 no invoice dispute screen (adjustments carry a reason) · DE-8 pesos and Philippine phone formats only · DE-9 responsive web app, no native app · DE-10 retired 2026-11 (final-period proration and room transfers in place are built).
 

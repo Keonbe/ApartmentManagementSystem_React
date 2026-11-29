@@ -34,8 +34,6 @@ backend/cron/run_queue.bat
 backend/api/migrations/seeds/seed_prod_demo.sql
 backend/api/migrations/seeds/seed_prod_demo_reset.sql
 backend/api/migrations/seeds/prod_wipe_operational.sql
-docs/audits/lens3_audit_2026-10-11.md
-docs/audits/known_bugs_test_spec_2026-10-15.md
 
 # API test suite (tests/api): dependencies and the scratch DB dump
 tests/api/node_modules/
@@ -52,10 +50,10 @@ tests/api/.test-cache/
 # npm dependencies (install with npm install) and the stray uploaded slot QR photo
 node_modules/
 backend/qr_codes/*.jpg
-/docs/audits/2026-11-10_iso25010_evidence_map.md
-/docs/audits/2026-11-10_real_world_test_guide.md
-/docs/audits/2026-11-10_ui_ux_heuristic_audit.md
-/docs/audits/2026-11-12_panel_policy_gap_audit.md
 # User manual build output and its screenshot/build scripts (local only, not tracked)
 /docs/manual/
 /tests/manual-screenshots/
+
+# Security findings and defense notes stay on the owner's PC.
+/docs/audits/
+/docs/planning/defense/
