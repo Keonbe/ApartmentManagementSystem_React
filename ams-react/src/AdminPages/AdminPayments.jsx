@@ -577,6 +577,8 @@ const AdminPayments = () => {
   const [adjusting, setAdjusting] = useState(false);
   const [adjustError, setAdjustError] = useState('');
   const [adjustReasonError, setAdjustReasonError] = useState('');
+  const [voidForm, setVoidForm] = useState(null); // the bill being cancelled, or null
+  const [voiding, setVoiding] = useState(false);
 
   // Payment Recording States
   const [methodChoice, setMethodChoice] = useState({ tenant: null, method: 'cash' });
@@ -1217,6 +1219,37 @@ const handleMarkAsPaid = async () => {
     }
   };
 
+  // Cancel a wrong bill (void_invoice.php): a bill nothing has been paid on, so
+  // the correct one can be created. The server checks the same rules again.
+  const openVoid = () => {
+    const inv = activeTenant?.adjustInvoice;
+    if (inv) setVoidForm({ invoiceId: inv.id, period: inv.billing_period, total: Number(inv.total_amount || 0), reason: '', error: '' });
+  };
+  const submitVoid = async (e) => {
+    e?.preventDefault();
+    if (!voidForm || voiding) return;
+    const reason = voidForm.reason.replace(/\s+/g, ' ').trim();
+    if (reason.length < ADJUST_REASON_MIN || reason.length > ADJUST_REASON_MAX) {
+      setVoidForm({ ...voidForm, error: reason ? `The reason must be ${ADJUST_REASON_MIN} to ${ADJUST_REASON_MAX} characters.` : 'Enter the reason for cancelling this bill.' });
+      return;
+    }
+    setVoiding(true);
+    try {
+      const res = await api.post('/void_invoice.php', { invoiceId: voidForm.invoiceId, reason });
+      if (res.data?.success) {
+        setVoidForm(null);
+        fetchInvoices();
+        showFlash(res.data.message);
+      } else {
+        setVoidForm(f => f && { ...f, error: res.data?.message || 'Could not cancel the bill.' });
+      }
+    } catch (err) {
+      setVoidForm(f => f && { ...f, error: apiErrorMessage(err, 'Could not cancel the bill.') });
+    } finally {
+      setVoiding(false);
+    }
+  };
+
   const tenantHistory = historyLoad.tenantId === activeTenant?.id ? historyLoad.rows : [];
   const historyState = historyLoad.tenantId === activeTenant?.id ? historyLoad.state : 'loading';
   const filteredHistory = tenantHistory.filter(h =>
@@ -1596,9 +1629,16 @@ const handleMarkAsPaid = async () => {
                     <div className="flex items-center justify-between gap-3 mb-6 text-caption text-slate-500">
                       <span>Amounts, period and due date come from the invoice.</span>
                       {activeTenant.adjustInvoice && (
-                        <button type="button" onClick={openAdjust} className={btn('secondary', 'sm')}>
-                          <FontAwesomeIcon icon={faFileAlt} /> Adjust invoice…
-                        </button>
+                        <div className="flex flex-wrap justify-end gap-2">
+                          <button type="button" onClick={openAdjust} className={btn('secondary', 'sm')}>
+                            <FontAwesomeIcon icon={faFileAlt} /> Adjust invoice…
+                          </button>
+                          {Number(activeTenant.adjustInvoice.amount_paid || 0) === 0 && Number(activeTenant.adjustInvoice.security_deposit || 0) === 0 && (
+                            <button type="button" onClick={openVoid} className={btn('secondary', 'sm', 'text-red-700')}>
+                              Cancel bill…
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   )}
@@ -2361,6 +2401,32 @@ const handleMarkAsPaid = async () => {
               <div className="flex gap-2">
                 <button type="submit" disabled={adjusting} className={btn('primary', 'md', 'flex-1')}>{adjusting ? 'Saving…' : 'Save Adjustment'}</button>
                 <button type="button" disabled={adjusting} onClick={() => setAdjustForm(null)} className={btn('secondary', 'md', 'flex-1')}>Cancel</button>
+              </div>
+            </div>
+          </Modal>
+      )}
+
+      {/* Cancel Bill Modal — void_invoice.php */}
+      {voidForm && (
+        <Modal title="Cancel Bill" onClose={() => setVoidForm(null)} busy={voiding} dirty={!!voidForm.reason.trim()} as="form" overlayClassName="flex items-center justify-center bg-black/40 backdrop-blur-sm" className="bg-white rounded-card shadow-dialog w-full max-w-md mx-4 overflow-hidden" onSubmit={submitVoid} noValidate>
+            <div className="p-6">
+              <h3 className="text-title font-bold text-slate-800 mb-1 mt-0">Cancel Bill</h3>
+              <p className="text-label text-slate-500 m-0 mb-3"><span className="font-mono">{voidForm.invoiceId}</span> · {voidForm.period} · {formatCurrency(voidForm.total)}</p>
+              <p className="rounded-control border border-amber-200 bg-amber-50 px-3 py-2 text-label text-amber-800 m-0 mb-3">
+                This cannot be undone. The tenant is told they do not need to pay it, and charges posted onto it can be billed again.
+              </p>
+              <label htmlFor="void-reason" className="block text-label font-medium text-slate-600 mb-1">Reason <span className="text-red-600">*</span></label>
+              <textarea id="void-reason" rows={2} maxLength={ADJUST_REASON_MAX} value={voidForm.reason}
+                placeholder="e.g. Billed to the wrong month"
+                aria-invalid={voidForm.error ? 'true' : undefined} aria-describedby={voidForm.error ? 'void-error' : 'void-hint'}
+                onChange={e => setVoidForm({ ...voidForm, reason: e.target.value, error: '' })}
+                className={`w-full px-3 py-2 text-body border border-solid rounded-control outline-none text-slate-800 bg-white focus:border-indigo-500 resize-y mb-1 ${voidForm.error ? 'border-red-400' : 'border-slate-200'}`} />
+              {voidForm.error
+                ? <p id="void-error" role="alert" className="text-caption text-red-700 m-0 mb-4">{voidForm.error}</p>
+                : <p id="void-hint" className="text-caption text-slate-500 m-0 mb-4">Kept with the bill and quoted in the tenant's notice.</p>}
+              <div className="flex gap-2">
+                <button type="submit" disabled={voiding} className={btn('danger', 'md', 'flex-1')}>{voiding ? 'Cancelling…' : 'Cancel Bill'}</button>
+                <button type="button" disabled={voiding} onClick={() => setVoidForm(null)} className={btn('secondary', 'md', 'flex-1')}>Keep Bill</button>
               </div>
             </div>
           </Modal>

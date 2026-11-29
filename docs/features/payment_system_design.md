@@ -417,6 +417,8 @@ At a move-out clearance or a contract termination `settle_deposit()` works out d
 
 **Void.** `void_payment.php` (admin) takes `invoiceId` and a `reason` (5 to 220 characters). The bill is locked and must be `paid`; its payment rows are deleted and it goes back to `pending`, or `overdue` when its due date has passed (so the usual late-fee rules apply again; waive it with *Adjust invoice* if the tenant is not at fault). `amount_paid`, `payment_method`, reference, bank and `paid_at` are cleared. The record is the bill's adjustment history (`invoice_adjustments`: reason "Payment voided: …", admin, `changes {amount_paid: [x, 0]}`, shown in *Adjustment history*) and an activity-log line that names the method, reference and amount. The tenant gets a "Payment Voided" notice with the reason. A second void, or two at once, change nothing (409).
 
+**Cancel a bill.** A bill issued wrongly is cancelled with *Cancel bill* in Payments (`void_invoice.php`, admin, reason 5-255) while nothing is paid on it; void the payments first otherwise. Security-deposit and advance-rent bills are refused. Charges posted from services, maintenance, parking and utilities are released to be billed again, the tenant is told, and the correct bill can then be created.
+
 | Refused (409) | Why |
 |---|---|
 | Not `paid` | Nothing to void |

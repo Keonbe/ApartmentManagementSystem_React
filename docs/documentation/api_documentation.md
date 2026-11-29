@@ -1555,6 +1555,7 @@ All endpoints return JSON with this shape on error:
 | 164 | [upload_contract_signature.php](../../backend/api/upload_contract_signature.php) | POST | Contract | Admin | See §15 |
 | 165 | [transfer_room.php](../../backend/api/transfer_room.php) | GET/POST | Tenants | Admin | See §15.2 |
 | 166 | [admin/data_health.php](../../backend/api/admin/data_health.php) | GET | Admin | Admin | See §15.9 |
+| 167 | [void_invoice.php](../../backend/api/void_invoice.php) | POST | Billing | Admin | See §15.10 |
 
 ### 15.9 Data health check (2026-11-28)
 
@@ -1577,3 +1578,11 @@ All endpoints return JSON with this shape on error:
 | `refund_waiting` | Refund still Pending Review / Info Requested / Approved 14 days after it was raised |
 
 `cron/daily_sweep.php` runs the same checks and keeps one `data_health` admin queue notification (raised, refreshed, resolved once every check passes). `php backend/cron/check_data_integrity.php` prints the report and exits 1 when anything needs attention.
+
+### 15.10 Record repairs (2026-11-28)
+
+Admin only (401 / 403), POST.
+
+| Endpoint | Body | Behaviour |
+|---|---|---|
+| void_invoice.php | `invoiceId`, `reason` (5-255) | Cancels a bill with nothing paid on it. 409 for a paid, part-paid, processing, under-verification or already cancelled bill, a bill with a security deposit, or an advance payment; 404 unknown; 422 reason. Sets `status = 'cancelled'`, `cancel_reason = 'Cancelled by admin'`, writes `invoice_adjustments` (`new_total` 0, `changes {status: [old, 'cancelled']}`), releases the service, maintenance, parking and utility charges posted on it (`released` counts), clears its desk queue notices, logs and notifies the tenant. A rent month that has not started is billed again by the rent generator unless the correct bill is created first (the message says so). |
