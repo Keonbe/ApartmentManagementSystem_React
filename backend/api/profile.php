@@ -170,6 +170,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    // The email is the sign-in name and where password resets go, so changing it
+    // needs the password: an unlocked screen or a stolen session is not enough.
+    // Same throttle as change_password.php. Checked before the duplicate lookup,
+    // which would otherwise tell anyone with a session which addresses exist.
+    $own = $conn->prepare("SELECT email_address, password FROM users WHERE id = ?");
+    $own->bind_param("i", $auth['id']);
+    $own->execute();
+    $account = $own->get_result()->fetch_assoc();
+    $own->close();
+    if ($account && strcasecmp(trim((string)$new_email), trim((string)$account['email_address'])) !== 0) {
+        $password = (string)($input['current_password'] ?? $_POST['current_password'] ?? '');
+        if ($password === '') validation_fail(['current_password' => 'Enter your current password to change the email address.']);
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        if ($throttled = login_throttle_message($conn, $ip, $account['email_address'])) {
+            http_response_code(429);
+            echo json_encode(["success" => false, "message" => $throttled]);
+            exit;
+        }
+        if (!password_verify($password, $account['password'])) {
+            record_login_failure($conn, $ip, $account['email_address']);
+            validation_fail(['current_password' => 'Incorrect current password.']);
+        }
+        clear_login_failures($conn, $account['email_address']);
+    }
+
     // email_address is UNIQUE. Without this check a taken address made the UPDATE
     // fail silently (mysqli does not throw here), yet the response still said
     // the profile was saved.

@@ -16,6 +16,8 @@ const PROFILE_VALIDATORS = {
   lastName: (v) => checkPersonName(v, { label: 'Last name', max: LIMITS.lastName }),
   email: (v) => checkEmail(v, { max: LIMITS.userEmail }),
   contactNo: (v) => (String(v ?? '').trim() ? checkPhMobile(v) : ''),
+  // Asked only when the email changes (profile.php).
+  current_password: (v, all) => (all.emailChanged && !v ? 'Enter your current password to change the email address.' : ''),
 };
 const PASSWORD_VALIDATORS = {
   current_password: (v) => (v ? '' : 'Current password is required.'),
@@ -30,6 +32,8 @@ const AdminAccountSettings = () => {
   const [lastName, setLastName] = useState(storedUser.last_name || '');
   const [email, setEmail] = useState(storedUser.email_address || '');
   const [phone, setPhone] = useState('');
+  const [emailPassword, setEmailPassword] = useState('');
+  const emailChanged = normalizeEmail(email) !== normalizeEmail(storedUser.email_address || '');
   const [profileExtras, setProfileExtras] = useState({ middle_name: '', suffix: '', gender: '' });
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
@@ -96,7 +100,7 @@ const AdminAccountSettings = () => {
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
     if (savingProfile) return;
-    const clean = { firstName: firstName.trim(), lastName: lastName.trim(), email: normalizeEmail(email), contactNo: phone };
+    const clean = { firstName: firstName.trim(), lastName: lastName.trim(), email: normalizeEmail(email), contactNo: phone, emailChanged, current_password: emailPassword };
     setFirstName(clean.firstName);
     setLastName(clean.lastName);
     setEmail(clean.email);
@@ -104,7 +108,10 @@ const AdminAccountSettings = () => {
     setSavingProfile(true);
     try {
       const res = await api.post('profile.php', {
-        ...clean,
+        firstName: clean.firstName,
+        lastName: clean.lastName,
+        email: clean.email,
+        ...(emailChanged ? { current_password: emailPassword } : {}),
         contactNo: toPhE164(phone),
         middleName: profileExtras.middle_name,
         suffix: profileExtras.suffix,
@@ -122,6 +129,7 @@ const AdminAccountSettings = () => {
         JSON.stringify({ ...storedUser, first_name: clean.firstName, last_name: clean.lastName, email_address: clean.email, email: clean.email })
       );
       window.dispatchEvent(new CustomEvent(PROFILE_UPDATED_EVENT));
+      setEmailPassword('');
       showToast('success', 'Profile Updated', 'Your administrator details have been saved.');
     } catch (err) {
       if (!profileForm.applyServerErrors(err)) {
@@ -187,6 +195,9 @@ const AdminAccountSettings = () => {
               setLastName={setLastName}
               email={email}
               setEmail={setEmail}
+              emailChanged={emailChanged}
+              emailPassword={emailPassword}
+              setEmailPassword={setEmailPassword}
               phone={phone}
               setPhone={setPhone}
               savingProfile={savingProfile}

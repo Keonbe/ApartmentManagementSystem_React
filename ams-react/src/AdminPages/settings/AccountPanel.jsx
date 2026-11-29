@@ -19,12 +19,13 @@ const PW_INPUT = `${INPUT} pr-12`;
 // useFieldErrors() objects.
 export default function AccountPanel({
   firstName, setFirstName, lastName, setLastName, email, setEmail, phone, setPhone,
+  emailChanged = false, emailPassword = '', setEmailPassword,
   savingProfile, onProfileSubmit, profileState = 'ready', onProfileRetry,
   currentPassword, setCurrentPassword, newPassword, setNewPassword, confirmPassword, setConfirmPassword,
   savingPassword, onPasswordSubmit,
   profileForm, passwordForm,
 }) {
-  const profile = { firstName, lastName, email, contactNo: phone };
+  const profile = { firstName, lastName, email, contactNo: phone, emailChanged, current_password: emailPassword };
   const passwords = { current_password: currentPassword, new_password: newPassword, confirm_password: confirmPassword };
   const pErr = profileForm.errors;
   const pwErr = passwordForm.errors;
@@ -86,6 +87,21 @@ export default function AccountPanel({
               />
             </Field>
           </div>
+          {emailChanged && (
+            <div className="max-w-md">
+              <PasswordField
+                a11y={profileForm.fieldA11y('current_password')}
+                label="Current password, to change the email"
+                labelClassName={PW_LABEL}
+                inputClassName={PW_INPUT}
+                autoComplete="current-password"
+                maxLength={128}
+                value={emailPassword}
+                onChange={(e) => { setEmailPassword(e.target.value); profileForm.clearError('current_password'); }}
+                error={pErr.current_password}
+              />
+            </div>
+          )}
           <div className="flex justify-end">
             <button
               type="submit"

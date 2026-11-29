@@ -26,6 +26,7 @@ An update that changes sign-in signs everyone out once. They sign in again; a te
 | A tenant forgot their password | **Forgot password** on the sign-in page, or Users → key icon | Needs working email for the link; the key icon always works |
 | A tenant is locked after failed sign-ins | Users → unlock icon (or wait 15 minutes) | The icon shows only while the account is locked |
 | A tenant gets no sign-in code or verification email | Settings → Sign-in & Verification: turn the code off for that account, or for everyone | Turning checks off makes accounts easier to take over; turn them back on when email works |
+| The admin wants a different sign-in email | Account Settings → change the email and enter the current password | A wrong password counts toward the sign-in lock |
 | Someone left and should not sign in | Users → archive | A tenant with an active rental is archived from Tenants first |
 | A former tenant asks for their data to be erased | Users → archived → Anonymize | Irreversible; billing and contract records are kept |
 

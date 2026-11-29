@@ -1595,3 +1595,9 @@ All three are admin only (401 / 403) and POST.
 | void_invoice.php | `invoiceId`, `reason` (5-255) | Cancels a bill with nothing paid on it. 409 for a paid, part-paid, processing, under-verification or already cancelled bill, a bill with a security deposit, or an advance payment; 404 unknown; 422 reason. Sets `status = 'cancelled'`, `cancel_reason = 'Cancelled by admin'`, writes `invoice_adjustments` (`new_total` 0, `changes {status: [old, 'cancelled']}`), releases the service, maintenance, parking and utility charges posted on it (`released` counts), clears its desk queue notices, logs and notifies the tenant. A rent month that has not started is billed again by the rent generator unless the correct bill is created first (the message says so). |
 | release_unit.php | `roomId` | Sets an `occupied` / `reserved` unit to `vacant` when no unarchived application in `ROOM_CLAIMING_APPLICATION_STATUSES`, active hold or unexpired converted hold uses it (checked under row locks). 409 naming what holds it, 404 unknown. Keeps the last tenant name, notifies the waitlist, logs. |
 | reset_unit_rate.php | `roomId`, `rent` | Only for a unit `rateCheck` lists, and only when `rent` equals its `base` (else 409). Updates `rooms.monthly_rent` and `rent_is_custom`; the tenancy rent is untouched. Logs. |
+
+### 15.11 Hand-over changes (2026-11-29)
+
+| Endpoint | Change |
+|---|---|
+| profile.php | Changing the email needs `current_password` (422 `errors.current_password`; same throttle as `change_password.php`, 429). The duplicate-address 409 is answered only after the password is right |
