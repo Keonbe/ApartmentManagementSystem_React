@@ -316,7 +316,9 @@ const AdminPayments = () => {
         res.data.invoices.forEach(inv => {
           if (!grouped[inv.user_id]) {
             grouped[inv.user_id] = {
-              id: inv.user_id,
+              // Same type as paid_summary's, so the opened tenant stays open
+              // when their last open bill is settled or cancelled.
+              id: inv.user_id == null ? inv.user_id : Number(inv.user_id),
               // Null-safe name creation protects the component tree from throwing TypeErrors
               name: inv.first_name ? personName(inv) : "Unknown User",
               unit: inv.room_name ?? "Unassigned",
