@@ -146,7 +146,7 @@ const depositChip = (account) => {
   const d = account?.deposit;
   if (!d) return { text: 'No tenancy on record', tone: 'slate' };
   if (d.state === 'unpaid') return { text: `Unpaid · ${formatCurrency(d.amount)}`, sub: `On move-in invoice ${d.move_in_invoice}`, tone: 'amber' };
-  if (d.state === 'held') return { text: `Held · ${formatCurrency(d.amount)}`, sub: 'Non-refundable; applied at move-out', tone: 'emerald' };
+  if (d.state === 'held') return { text: `Held · ${formatCurrency(d.amount)}`, sub: 'Applied to unpaid bills and deductions at move-out; the rest is returned', tone: 'emerald' };
   if (d.state === 'settled') {
     // Itemized lines (deposit_deductions) when the clearance recorded them.
     const items = (d.items || []).map((i) => `${i.label} – ${i.reason} ${formatCurrency(i.amount)}`).join('; ');

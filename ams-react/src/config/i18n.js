@@ -1654,7 +1654,7 @@ export const translations = {
     'paymentUpload.submittedBody': 'Your payment proof is awaiting verification by management. You will be notified as soon as it is confirmed.',
     // --- Refunds, requests, contract, 404 (Pass D) ---
     'refunds.loadFailed': 'Could not load your refunds.',
-    'refunds.intro': 'Ask for advance rent or an overpayment back. Management reviews every request and may ask you for more information. Whether your security deposit is returned is stated in your contract; once it is settled you will see it below.',
+    'refunds.intro': 'Ask for advance rent or an overpayment back. Management reviews every request and may ask you for more information. Your security deposit, less any unpaid bills and itemized deductions, is returned after move-out. You will see it below.',
     'refunds.requestTitle': 'Request a refund',
     'refunds.submitted': 'Refund request submitted. We will review it shortly.',
     'refunds.yourRequests': 'Your requests',
@@ -3402,7 +3402,7 @@ export const translations = {
     'paymentUpload.submittedBody': 'Hinihintay ng iyong patunay ng bayad ang beripikasyon ng pamamahala. Aabisuhan ka kapag nakumpirma na.',
     // --- Refunds, requests, contract, 404 (Pass D) ---
     'refunds.loadFailed': 'Hindi ma-load ang iyong mga refund.',
-    'refunds.intro': 'Humiling na maibalik ang advance na upa o sobrang bayad. Sinusuri ng pamamahala ang bawat request at maaaring humingi ng dagdag na impormasyon. Nakasaad sa kontrata mo kung ibinabalik ang security deposit; kapag naayos na ito, makikita mo ito sa ibaba.',
+    'refunds.intro': 'Humiling na maibalik ang advance na upa o sobrang bayad. Sinusuri ng pamamahala ang bawat request at maaaring humingi ng dagdag na impormasyon. Ibinabalik ang security deposit mo pagkatapos mong lumipat palabas, bawas ang mga hindi pa bayad na bill at mga nakaisa-isang kaltas. Makikita mo ito sa ibaba.',
     'refunds.requestTitle': 'Humiling ng refund',
     'refunds.submitted': 'Naisumite ang refund request. Susuriin namin ito sa lalong madaling panahon.',
     'refunds.yourRequests': 'Iyong mga request',
