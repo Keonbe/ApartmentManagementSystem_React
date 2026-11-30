@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, CACHE_DIR, DB, PHP_BIN, PORT, BASE, WEBHOOK_SECRET } from '../lib/env.js';
+import { ROOT, CACHE_DIR, DB, PHP_BIN, PHP_DB_ENV, PORT, BASE, WEBHOOK_SECRET } from '../lib/env.js';
 import { mysql, importRenamed, dumpScratch } from '../lib/mysql.js';
 
 const MIGRATIONS = path.join(ROOT, 'backend/api/migrations');
@@ -54,12 +54,7 @@ export default async function setup() {
     env: {
       ...process.env,
       TZ: 'Asia/Manila',
-      AMS_TEST_MODE: '1',
-      DB_HOST: DB.host,
-      DB_PORT: String(DB.port),
-      DB_USER: DB.user,
-      DB_PASS: DB.password,
-      DB_NAME: DB.database,
+      ...PHP_DB_ENV,
       APP_ENV: 'development',
       DEVICE_OTP_BYPASS_DOMAINS: 'demo.example',
       EMAIL_VERIFY_BYPASS_DOMAINS: 'autoverify.example',

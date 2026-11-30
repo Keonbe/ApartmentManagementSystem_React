@@ -38,6 +38,10 @@ const inquire = (fields) => api('submit_inquiry.php', { json: { full_name: 'Some
 const resume = (json) => api('guest_chat_resume.php', { json });
 const messageCount = async (id) => (await one('SELECT COUNT(*) AS c FROM guest_messages WHERE inquiry_id = ?', [id])).c;
 const liveLinks = async (id) => (await one('SELECT COUNT(*) AS c FROM guest_chat_links WHERE inquiry_id = ? AND used_at IS NULL', [id])).c;
+// guest_chat_resume.php 'request' answers before it makes the link (so timing gives
+// nothing away): wait for the link instead of reading the count straight away.
+const madeLinks = async (id) => (await one('SELECT COUNT(*) AS c FROM guest_chat_links WHERE inquiry_id = ?', [id])).c;
+const waitForLinks = (id, count) => expect.poll(() => madeLinks(id), { timeout: 5000 }).toBe(count);
 
 beforeAll(async () => {
   admin = await loginAs('admin');
@@ -81,13 +85,16 @@ describe('guest_chat_resume.php request', () => {
     expect(known.status).toBe(200);
     expect(unknown.status).toBe(200);
     expect(unknown.body).toEqual(known.body);
+    await waitForLinks(owner.id, 1);
     expect(await liveLinks(owner.id)).toBe(1);
   });
 
   it('a new link cancels the older unused one', async () => {
     const owner = await addGuestThread();
     await resume({ action: 'request', email: owner.email });
+    await waitForLinks(owner.id, 1);
     await resume({ action: 'request', email: owner.email });
+    await waitForLinks(owner.id, 2);
     expect(await liveLinks(owner.id)).toBe(1);
   });
 

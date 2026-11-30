@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { api, loginAs } from './lib/api.js';
 import { q, one, setSetting } from './lib/db.js';
-import { ROOT, PHP_BIN } from './lib/env.js';
+import { ROOT, PHP_BIN, PHP_DB_ENV } from './lib/env.js';
 
 let admin, maria;
 
@@ -17,7 +17,7 @@ const report = async () => {
 };
 const flagged = async () => (await report()).checks.filter((c) => c.error || c.count > 0);
 const cron = (script) => spawnSync(PHP_BIN, [path.join(ROOT, 'backend/cron', script)], {
-  cwd: ROOT, encoding: 'utf8', env: { ...process.env, AMS_TEST_MODE: '1', DB_NAME: 'ams_test' },
+  cwd: ROOT, encoding: 'utf8', env: { ...process.env, ...PHP_DB_ENV },
 });
 
 // Breaks one thing, expects exactly `keys` to report it, then repairs it.

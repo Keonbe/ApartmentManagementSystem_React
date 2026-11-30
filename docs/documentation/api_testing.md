@@ -40,6 +40,7 @@ Files run one at a time against the one shared scratch database. Tests inside a 
 ### Safety
 
 - **Strict SQL mode, like production.** `config.php` adds strict mode to every connection (2026-11-29), so XAMPP, CI and the live host refuse the same values; `lib/db.js` does the same for fixtures.
+- **Starting PHP from a test.** Pass `PHP_DB_ENV` (`lib/env.js`) in the process environment. CI's database needs a password and XAMPP's does not, so a script started without it passes locally and fails on CI.
 - **`ams_db` is never touched.** `backend/config.php` and `backend/cors.php` skip `config.env.php` when `AMS_TEST_MODE=1` (its constants would otherwise pin the dev database), and `config.php` answers 500 unless `DB_NAME` ends in `_test`. Apache and production never set `AMS_TEST_MODE`.
 - The test config itself refuses a database name that does not end in `_test`.
 - **Seed data uses `@demo.example` only** (fake domain, never a real mailbox). The test server sets `DEVICE_OTP_BYPASS_DOMAINS=demo.example`, so those accounts skip the device sign-in code; `ams_skips_device_otp()` in `config.php` is always false in production.

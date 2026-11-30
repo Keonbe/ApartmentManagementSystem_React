@@ -4,7 +4,7 @@
 // case starts its own small `php -S` with the environment under test.
 import { describe, it, expect, afterAll } from 'vitest';
 import { spawn } from 'node:child_process';
-import { ROOT, PHP_BIN } from './lib/env.js';
+import { ROOT, PHP_BIN, PHP_DB_ENV } from './lib/env.js';
 
 const servers = [];
 let nextPort = 8140;
@@ -13,7 +13,7 @@ async function startServer(env) {
   const port = nextPort++;
   const child = spawn(PHP_BIN, ['-S', `127.0.0.1:${port}`, '-t', ROOT], {
     cwd: ROOT,
-    env: { ...process.env, AMS_TEST_MODE: '1', DB_NAME: 'ams_test', ...env },
+    env: { ...process.env, ...PHP_DB_ENV, ...env },
     stdio: 'ignore',
   });
   servers.push(child);

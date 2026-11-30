@@ -19,6 +19,18 @@ export const DB = {
   database: 'ams_test',
 };
 
+// Environment for any PHP process the suite starts (the test server, a cron script):
+// the scratch database and the login for it. CI's database has a password, XAMPP's
+// has none, so a script started without these only works on XAMPP.
+export const PHP_DB_ENV = {
+  AMS_TEST_MODE: '1',
+  DB_HOST: DB.host,
+  DB_PORT: String(DB.port),
+  DB_USER: DB.user,
+  DB_PASS: DB.password,
+  DB_NAME: DB.database,
+};
+
 export const PORT = Number(process.env.TEST_PHP_PORT || 8091);
 export const BASE = `http://127.0.0.1:${PORT}/backend/api`;
 export const WEBHOOK_SECRET = 'whsk_test_suite';

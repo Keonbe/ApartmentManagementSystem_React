@@ -7,12 +7,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { api, loginAs } from './lib/api.js';
 import { q, setting, setSetting } from './lib/db.js';
-import { ROOT, PHP_BIN } from './lib/env.js';
+import { ROOT, PHP_BIN, PHP_DB_ENV } from './lib/env.js';
 
 let admin;
 const KEYS = { sweep: 'cron_sweep_last_run', queue: 'notification_queue_last_run', reconcile: 'cron_reconcile_last_run' };
 const cron = (script) => spawnSync(PHP_BIN, [path.join(ROOT, 'backend/cron', script)], {
-  cwd: ROOT, encoding: 'utf8', env: { ...process.env, AMS_TEST_MODE: '1', DB_NAME: 'ams_test' },
+  cwd: ROOT, encoding: 'utf8', env: { ...process.env, ...PHP_DB_ENV },
 });
 const jobs = async () => {
   const res = await api('admin/data_health.php', { token: admin });
