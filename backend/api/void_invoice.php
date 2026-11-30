@@ -18,23 +18,23 @@ require_once __DIR__ . '/../config.php';
 
 $admin_id = require_admin($conn);
 
-function fail($code, $message, array $errors = []) {
+function void_fail($code, $message, array $errors = []) {
     http_response_code($code);
     echo json_encode(['success' => false, 'message' => $message] + ($errors ? ['errors' => $errors] : []));
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'Method Not Allowed');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') void_fail(405, 'Method Not Allowed');
 
 $input = read_json_input();
 $invoice_id = is_string($input['invoiceId'] ?? null) ? trim($input['invoiceId']) : '';
-if ($invoice_id === '') fail(400, 'invoiceId is required.');
+if ($invoice_id === '') void_fail(400, 'invoiceId is required.');
 
 $reason = is_string($input['reason'] ?? null) ? trim(preg_replace('/\s+/u', ' ', $input['reason'])) : '';
 $reason_len = mb_strlen($reason);
 if ($reason_len < 5 || $reason_len > 255) {
     $msg = $reason_len === 0 ? 'Enter the reason for cancelling this bill.' : 'The reason must be 5 to 255 characters.';
-    fail(422, $msg, ['reason' => $msg]);
+    void_fail(422, $msg, ['reason' => $msg]);
 }
 
 $released = ['service' => 0, 'maintenance' => 0, 'parking' => 0, 'utility' => 0];
@@ -50,7 +50,7 @@ try {
     $refuse = null;
     if (!$invoice) {
         $conn->rollback();
-        fail(404, 'Invoice not found.');
+        void_fail(404, 'Invoice not found.');
     } elseif (!empty($invoice['advance_months']) || !empty($invoice['payment_group'])) {
         $refuse = 'is an advance payment. The tenant can cancel it and prepay again instead.';
     } elseif ((float)$invoice['security_deposit'] > 0) {
@@ -68,7 +68,7 @@ try {
     }
     if ($refuse !== null) {
         $conn->rollback();
-        fail(409, "Invoice {$invoice_id} {$refuse}");
+        void_fail(409, "Invoice {$invoice_id} {$refuse}");
     }
 
     $cancel = $conn->prepare("UPDATE invoices SET status = 'cancelled', cancel_reason = 'Cancelled by admin' WHERE id = ?");

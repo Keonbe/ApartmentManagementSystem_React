@@ -49,7 +49,10 @@ const badFar = impossible(16, 29);
 const badPast = pastImpossible();
 
 describe('the helper found impossible dates to test with', () => {
-  it('has a near-future one (skipped checks below would be silent otherwise)', () => {
+  // From the last day of November to early January the calendar has none: December
+  // and January have 31 days and 1 March is over 55 days away. The checks below
+  // then run on the text dates only, and this shows as skipped.
+  it.skipIf(!bad && [10, 11, 0].includes(new Date().getMonth()))('has a near-future one (skipped checks below would be silent otherwise)', () => {
     expect(bad, 'no month boundary within 55 days').not.toBeNull();
   });
 });
