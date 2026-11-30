@@ -805,7 +805,7 @@ const AdminPayments = () => {
     </div>
   );
 
-  // Security Deposit Tracking summaries (Non-refundable)
+  // Security Deposit Tracking summaries
   const contractList = Array.isArray(contracts) ? contracts : [];
   const totalDepositsHeld = contractList.filter(c => c.deposit_status === 'Held').reduce((sum, c) => sum + parseFloat(c.deposit_amount || 0), 0);
   // Refundable contracts: what is returned (or on its way) and what is withheld.
@@ -815,7 +815,10 @@ const AdminPayments = () => {
   // A deposit is applied once move-out or termination records its disposition
   // (deposit_status 'Applied to …'); 'Pending' means it was never paid.
   const depositApplied = (c) => String(c.deposit_status || '').startsWith('Applied');
-  const totalAppliedToRent = contractList.filter(depositApplied).reduce((sum, c) => {
+  // Only a contract settled as non-refundable (older records) put what was left of
+  // the deposit into the last month; otherwise it is returned (settle_deposit()).
+  const depositToRent = (c) => depositApplied(c) && Number(c.deposit_refundable) !== 1;
+  const totalAppliedToRent = contractList.filter(depositToRent).reduce((sum, c) => {
     const dep = parseFloat(c.deposit_amount || 0);
     const dmg = parseFloat(c.damage_deduction || 0);
     const utl = parseFloat(c.utility_deduction || 0);
@@ -834,7 +837,8 @@ const AdminPayments = () => {
       leaseStart: fmtMonth(c.leaseStart || c.lease_start),
       leaseEnd: fmtMonth(c.leaseEnd || c.lease_end),
       baseDeposit, dmg, utl,
-      appliedRent: depositApplied(c) ? Math.max(0, baseDeposit - dmg - utl) : 0,
+      appliedRent: depositToRent(c) ? Math.max(0, baseDeposit - dmg - utl) : 0,
+      returned: ['Refund Pending', 'Refunded'].includes(c.deposit_status) ? parseFloat(c.refund_amount || 0) : 0,
       status: c.deposit_status || 'Pending',
       // Itemized move-out deductions (get_contracts.php deposit_items), so the
       // reasons show and not only the two totals.
@@ -2224,7 +2228,7 @@ const handleMarkAsPaid = async () => {
                   <FontAwesomeIcon icon={faShieldAlt} className="text-emerald-700" />
                   Security Deposit Tracking Ledger
                 </h3>
-                <span className="rounded-full px-2 py-0.5 text-caption font-semibold whitespace-nowrap bg-emerald-50 text-emerald-700 ring-emerald-100 ring-1 ring-inset">Non-Refundable Held Assets</span>
+                <span className="rounded-full px-2 py-0.5 text-caption font-semibold whitespace-nowrap bg-emerald-50 text-emerald-700 ring-emerald-100 ring-1 ring-inset">Returned after deductions</span>
               </div>
               
               <div className="p-6 space-y-6">
@@ -2278,7 +2282,7 @@ const handleMarkAsPaid = async () => {
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {visibleContracts.length > 0 ? visibleContracts.map((c, idx) => {
-                        const { tenantName, unit, leaseStart, leaseEnd, baseDeposit, dmg, utl, appliedRent, status, items } = depositRowData(c);
+                        const { tenantName, unit, leaseStart, leaseEnd, baseDeposit, dmg, utl, appliedRent, returned, status, items } = depositRowData(c);
 
                         return (
                           <Fragment key={idx}>
@@ -2292,7 +2296,7 @@ const handleMarkAsPaid = async () => {
                             <td className={`py-3.5 px-4 font-semibold ${utl > 0 ? 'text-red-600' : 'text-slate-500'}`}>{utl > 0 ? formatCurrency(utl) : '—'}</td>
                             <td className="max-w-[24rem] min-w-[15rem] whitespace-normal align-top py-3.5 px-4">{items.length > 0 ? depositItemsList(items) : <span className="text-slate-400">—</span>}</td>
                             <td className="py-3.5 px-4 font-bold text-indigo-600">{appliedRent > 0 ? formatCurrency(appliedRent) : '—'}</td>
-                            <td className="py-3.5 px-4 text-slate-500 font-medium">₱0.00 <span className="text-caption text-slate-500 italic font-normal">(Non-Refundable)</span></td>
+                            <td className={`py-3.5 px-4 font-semibold ${returned > 0 ? 'text-blue-700' : 'text-slate-500'}`}>{returned > 0 ? formatCurrency(returned) : '—'}{returned > 0 && status === 'Refund Pending' && <span className="text-caption text-slate-500 italic font-normal"> (to be paid)</span>}</td>
                           </tr>
                           </Fragment>
                         );
@@ -2308,7 +2312,7 @@ const handleMarkAsPaid = async () => {
                 {/* Deposit cards (phones) */}
                 <div className="md:hidden space-y-3">
                   {visibleContracts.length > 0 ? visibleContracts.map((c, idx) => {
-                    const { tenantName, unit, leaseStart, leaseEnd, baseDeposit, dmg, utl, appliedRent, status, items } = depositRowData(c);
+                    const { tenantName, unit, leaseStart, leaseEnd, baseDeposit, dmg, utl, appliedRent, returned, status, items } = depositRowData(c);
                     return (
                       <div key={idx} className="border border-slate-100 rounded-card p-4 space-y-2 text-body">
                         <div className="flex items-start justify-between gap-3">
@@ -2324,7 +2328,7 @@ const handleMarkAsPaid = async () => {
                             ['Fixture damages', dmg > 0 ? formatCurrency(dmg) : '—', dmg > 0 ? 'text-red-600' : 'text-slate-500'],
                             ['Unpaid utilities', utl > 0 ? formatCurrency(utl) : '—', utl > 0 ? 'text-red-600' : 'text-slate-500'],
                             ['Applied to rent', appliedRent > 0 ? formatCurrency(appliedRent) : '—', 'text-indigo-600'],
-                            ['Refunded', '₱0.00 (Non-Refundable)', 'text-slate-500'],
+                            ['Refunded', returned > 0 ? `${formatCurrency(returned)}${status === 'Refund Pending' ? ' (to be paid)' : ''}` : '—', returned > 0 ? 'text-blue-700' : 'text-slate-500'],
                           ].map(([label, value, tone]) => (
                             <div key={label} className="flex justify-between gap-3">
                               <dt className="text-slate-500">{label}</dt>
