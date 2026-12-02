@@ -9,7 +9,7 @@ A full-featured Apartment Management System for tenant self-service and day-to-d
 | Chat server | Node.js, Express 5, Socket.IO 4, mysql2 | [websocket-server/](websocket-server) |
 | Database | MariaDB 10.4+ / MySQL 8 (`ams_db`) | [backend/api/migrations/](backend/api/migrations) |
 
-> Last reviewed against the code: **2026-11-29** (hand-over update).
+> Last reviewed against the code: **2026-12-02** (hand-over update).
 
 ---
 
@@ -18,19 +18,43 @@ A full-featured Apartment Management System for tenant self-service and day-to-d
 | You want to | Read |
 |---|---|
 | Put the system on a real server | [Go-live runbook](docs/deployment/go_live_runbook.md) (section A for a host with Adminer and file upload only) |
+| Run the office side day to day | [Admin quick start](docs/documentation/admin_quick_start.md) (about 10 minutes) |
 | Fix something that went wrong | [Operations playbook](docs/deployment/operations_playbook.md) |
 | Back up and restore | [Backup and restore](docs/deployment/backup_and_restore.md) |
 | Run it on your own computer | [Installation & Setup](#️-installation--setup) |
 | Check a change before deploying | [Running the Tests](#-running-the-tests); CI runs them on every push to `main` |
-| Change the code with an AI assistant | [AGENTS.md](AGENTS.md) is the shared guide; [SPRINT.md](SPRINT.md) lists what is done and open |
+| Change the code | [AGENTS.md](AGENTS.md) holds the conventions, for people and AI assistants; [SPRINT.md](SPRINT.md) lists what is done and open |
+
+**First steps if you are taking over**
+
+1. Ask the project owner for access to the GitHub repository and for the items under "Not in this repository" below.
+2. Set the system up on your own computer ([Installation & Setup](#️-installation--setup)) and sign in with a [default account](#-default-accounts-seed-data).
+3. Run the checks ([Running the Tests](#-running-the-tests)) before you change anything, so you know they pass on your computer.
+4. Read the rows marked Open, In progress or Blocked in [SPRINT.md](SPRINT.md).
+5. To put it online, follow the [go-live runbook](docs/deployment/go_live_runbook.md): section A if the host has no command line, the numbered steps if it does.
+
+**Still open** (row numbers are in [SPRINT.md](SPRINT.md), which has the full list)
+
+- Go-live on the real server: database upgrade, backups, email and SMS, final checks (rows 84-89, 191, 200).
+- A usability (SUS) session with real users (row 148).
+- The owner's read-through of the user manual (row 212).
+- Rows marked "Not planned" are known and were left out on purpose.
+
+**Not in this repository** (ask the project owner)
+
+- Server settings and passwords: `backend/config.env.php` and `websocket-server/.env`. The `.example` files show what each one needs.
+- Sign-ins for the web host, the database panel, the email account, PayMongo and Semaphore (SMS).
+- The user manuals (Word and PDF), the audit and defense notes, the production seed scripts, and the database backups.
+
+> ⚠️ Never copy the whole project folder to a server. Upload only what section A4 of the [go-live runbook](docs/deployment/go_live_runbook.md) lists: the rest can expose private files.
 
 **Known limitations**
 
 - Online payment through PayMongo runs in sandbox: the **Live** option is switched off in the code. Real payments go through the receipt-upload channels and the desk.
-- Rent for a partial month is worked out by the manager; the system bills whole months.
+- The system bills whole months. For a move-out in the middle of a period, Settings → Payment Options can charge the last period per day (off by default). A move-in in the middle of a month is worked out by the manager.
 - Live chat updates need the Node chat server; without it, messages appear on refresh.
-- Long lists (invoices, requests, visitors) are not paged and will slow down as records grow.
-- Administrators are not asked for a device code, and the seeded password must be changed by hand at go-live: see the open security rows in `SPRINT.md` (145, 171, 176).
+- The invoice and maintenance request lists load every record at once and will slow down as records grow.
+- Some security steps are done by hand on the server. Finish the ones in the go-live runbook, starting with the admin account, before anyone can reach the site.
 
 ---
 
@@ -55,8 +79,13 @@ System documentation lives in [docs/](docs). The first two entries are the autho
   - [Move-In & Move-Out Workflow](docs/features/move_in_move_out_design.md) — Tenant lifecycle, clearance, deposit refund.
   - [Inquiry & Reservation Design](docs/features/inquiry_reservation_design.md) — Public inquiries, holds, waitlist, conversion to application.
   - [Service Management Design](docs/features/service_management_design.md) — Service catalog, bookings, billing.
+  - [Tenant Pages](docs/features/tenant_pages.md) — Every page a tenant, applicant or guest sees, with routes and guards.
+  - [Manager Interview Comparison](docs/features/manager_interview_comparison.md) — The manager's stated policies against what the system does.
   - [Mobile Responsive Layout Guidelines](docs/features/mobile_responsive.md) — Viewport standards and responsive components.
 - **Deployment & operations:**
+  - [Go-Live Runbook](docs/deployment/go_live_runbook.md) — Ordered steps and checks for the production server.
+  - [Operations Playbook](docs/deployment/operations_playbook.md) — What to do when something goes wrong.
+  - [Admin Quick Start](docs/documentation/admin_quick_start.md) — Daily routine for the property manager or office staff.
   - [Dual Deployment Plan](docs/deployment/dual-deployment-environment-plan.md) — Local / self-hosted build targets and guardrails.
   - [Environment Configuration](docs/deployment/environment_config.md) — Local (XAMPP) and production environment values.
   - [Localhost to Production Deployment Guide](docs/deployment/localhost_to_production.md) — Deploying frontend, backend, and database.
@@ -65,6 +94,8 @@ System documentation lives in [docs/](docs). The first two entries are the autho
   - [PayMongo Integration Guide](docs/deployment/paymongo_integration_guide.md) — Online payments (sandbox) and webhook.
 - **Testing & development:**
   - [API Test Suite](docs/documentation/api_testing.md) — How the Vitest suite builds its scratch database and runs.
+  - [QA Testing Guide](docs/documentation/qa_testing_guide.md) — How to test each module, and which checks are automated.
+  - [Local Load Check](tests/load/README.md) — How the admin lists behave as the data grows.
   - [Date-Dependent Testing Guide](docs/documentation/date_dependent_testing.md) — Simulating overdue payments, expiring rentals, billing cycles.
   - [Claude Code in this repo](docs/documentation/claude_code_guide.md) — Hooks, permissions and the `/db-snapshot` skill used for AI-assisted work.
   - [API Documentation (historical)](docs/documentation/api_documentation.md) — Older endpoint reference; check the code when they disagree.
@@ -95,13 +126,14 @@ ApartmentManagementSystem_React/
 │       ├── App.jsx                 # Router and route guards
 │       └── main.jsx
 ├── backend/                        # PHP 8 REST API
-│   ├── api/                        # ~174 endpoint files, one per action (get_*, add_*, update_*, …)
+│   ├── api/                        # 178 endpoint files, one per action (get_*, add_*, update_*, …)
 │   │   ├── services/               # send_notification.php (dispatcher + queue), send_sms.php (log / Semaphore),
 │   │   │                           #   send_email.php (log / SMTP), email_templates.php
 │   │   └── migrations/             # SetupDB.sql (full schema), dated 2026_*.sql upgrades,
 │   │       └── seeds/              #   seeds: seed_mock_data.sql, seed_reset.sql, clear_and_seed.sql, demo seeds
 │   ├── cron/                       # CLI-only: process_queue.php (+ run_queue.bat), daily_sweep.php,
-│   │                               #   migrate.php, check_environment.php, notification/email self-tests
+│   │                               #   reconcile_payments.php, migrate.php, check_environment.php,
+│   │                               #   check_data_integrity.php, notification/email self-tests
 │   ├── config.php                  # DB connection, session auth (require_admin/require_user), billing,
 │   │                               #   notification and tenancy helpers, log_activity()
 │   ├── cors.php                    # CORS allowlist (loaded via config.php)
@@ -112,8 +144,10 @@ ApartmentManagementSystem_React/
 │   └── logs/                       # Queue log + mock notification outbox (gitignored)
 ├── websocket-server/               # Node.js Socket.IO chat server (server.js, port 3001, .env.example)
 ├── tests/api/                      # Vitest API suite: scratch ams_test DB + php -S server (see Running the Tests)
+├── tests/load/                     # Local load check on a scratch database
 ├── deploy/env/                     # Self-hosted .env example
-├── .github/workflows/ci.yml        # Frontend lint/build, PHP lint + PHPStan, schema validation, smoke test
+├── .github/workflows/ci.yml        # Frontend lint/tests/build, PHP lint + PHPStan, schema validation, smoke test,
+│                                   #   API suite, dependency audit, secret scan
 └── docs/                           # Documentation (see index above)
 ```
 
@@ -214,12 +248,12 @@ The API suite calls the real PHP endpoints over HTTP and needs **MySQL running**
 ```bash
 cd tests/api
 npm install
-npm test               # about 2-3 minutes
+npm test               # about 17 minutes
 ```
 
 It builds a scratch database `ams_test` from `SetupDB.sql` + `seed_mock_data.sql`, serves the backend with `php -S` on port 8091 in test mode (SMS and email off), and refuses to touch any database not named `*_test`, so your dev `ams_db` is never changed. `KEEP_TEST_DB=1 npm test` keeps the scratch database. Details: [API Test Suite](docs/documentation/api_testing.md).
 
-Frontend checks (the same ones CI runs): `cd ams-react && npm run lint && npm run build`.
+Frontend checks (the same ones CI runs): `cd ams-react && npm run lint && npm test && npm run build`.
 
 ---
 
@@ -267,10 +301,10 @@ The admin account is created by [SetupDB.sql](backend/api/migrations/SetupDB.sql
   - Contracts management: executed copy upload review (acceptance/rejection notes), in-person notarization tracking (`contract_require_notarized`), renewal history, and bilingual contract template customization.
   - Payments and invoices (advance/deposit, adjustments, proof verification/rejection, reminders, scheduled payments), payment options, refunds, **Collections tab** with aging breakdown (31+ days) and sortable tenant balances; utilities; building expenses.
   - Maintenance board, service requests, parking slots and automated parking billing, CCTV and visitor management.
-  - Server-side pagination and sortable headers across high-volume admin tables (Payments, Maintenance, Visitors, Notifications, Refunds, Activity Logs).
+  - Server-side pagination on Visitors, Notifications, Refunds and Activity Logs.
   - Announcements to all tenants or one unit, with optional SMS/email channels and drafts.
   - **Messages** inbox (real-time chat with active/past tenant filters, inquiry/problem report resolution checks, and live updates).
-  - Reports (monthly, yearly, occupancy, maintenance, income statement, revenue diversification, 8 reports total) with CSV/Excel/print export.
+  - Eight reports (income statement, payments received, billing and arrears, occupancy and tenants, maintenance, utilities, inquiries and applications, services and parking), grouped by day, week, month or year, with Excel, PDF and print export.
   - User management (RBAC), activity log with URL-persisted search.
   - Tabbed settings: account, floor rent, house rules, payments (final-period proration), parking, notifications (Semaphore SMS, SMTP), maintenance, document requirements, My Room layout, Glass mode.
 - **Notifications:** in-app for every workflow. SMS through **Semaphore** and email through SMTP share one dispatcher with a queue, retries, quiet hours, a daily SMS cap and tenant opt-outs. Actual email delivery depends on the database's email-enabled switch, SMTP driver selection, and queue processing. SMS go-live remains pending.
@@ -282,9 +316,9 @@ The admin account is created by [SetupDB.sql](backend/api/migrations/SetupDB.sql
 - **Frontend:** React 19, React Router 7, Axios, Tailwind CSS 4, Font Awesome, socket.io-client.
 - **Backend:** PHP 8 REST endpoints (no framework), MySQLi prepared statements for all request input.
 - **Chat server:** Node.js with Express 5, Socket.IO 4 and mysql2 ([websocket-server/](websocket-server)), with session token authentication.
-- **Quality:** Vitest API suite (2,234 tests in 116 files; see docs/documentation/api_testing.md) plus 68 Vitest unit tests in ams-react (2,302 automated tests total) and CI: ESLint + production build, PHP syntax checks and PHPStan, schema/seed/migration validation on MariaDB, and a live-endpoint smoke test ([ci.yml](.github/workflows/ci.yml)).
+- **Quality:** Vitest API suite (2,645 tests in 129 files; see docs/documentation/api_testing.md) plus 68 Vitest unit tests in ams-react (2,713 automated tests total) and CI: ESLint, unit tests and production build, PHP syntax checks and PHPStan, schema/seed/migration validation on MariaDB, a live-endpoint smoke test, the API suite, a dependency audit and a secret scan ([ci.yml](.github/workflows/ci.yml)).
 - **Auth:** login issues a session token stored in the `sessions` table. The frontend sends it as `Authorization: Bearer …`, and `require_admin()` / `require_user()` / `require_owner_or_admin()` resolve identity from it; client-sent identity headers are overwritten. A 401 signs the user out.
 - **Uploads:** extension + MIME allowlists; private files are served only through `download_file.php`.
 - **Audit logging:** `log_activity()` into `activity_logs` for every write.
 - **Secrets:** real credentials live only in the gitignored `backend/config.env.php` or environment variables (and the optional `websocket-server/.env`); templates ending in `.example` hold placeholders only.
-- **Security hardening:** prepared statements throughout, strict input validation, CSRF/CORS protections, error-sanitization, and rate-limiting.
+- **Security hardening:** prepared statements throughout, strict input validation, a CORS allowlist, Bearer-token sign-in, error messages without internal details in production, and rate limiting.

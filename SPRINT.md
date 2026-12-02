@@ -238,6 +238,7 @@ Project window: 2026-06-30 (first commit) → 2026-11-23. Built from `TASK.md` a
 
 | # | Task | Category | Description | Status | Priority | Start | End |
 |---|------|----------|-------------|--------|----------|-------|-----|
+| 281 | README for the hand-over | Docs | First steps for whoever takes over, what is still open and what is not in git; corrected statements on list paging, partial-month rent, reports, CI checks and test counts (API suite 2026-12-02: 2,643 passed, 1 failing in `contract_end.test.js`, not yet investigated); missing guides added to the index. | Done | Medium | 2026-12-02 | 2026-12-02 |
 | 275 | Cross-tenant access test | Security | `tenant_isolation.test.js`: one tenant tries to read, change and download another tenant's records; no leak found (part of row 195). Not covered: chat between two tenants, guest chat links, the chat server. | Done | High | 2026-12-01 | 2026-12-02 |
 | 274 | Defense and audit documents out of git | Chore | `docs/audits/` and `docs/planning/defense/` are local files now (gitignored; older versions stay in git history). Links updated. | Done | Medium | 2026-11-29 | 2026-11-29 |
 | 273 | Field checks finished, strict database mode | Database | Every connection adds strict SQL mode; `bad_input.test.js` sweeps all endpoints and found three endpoints answering 500 on over-long text (sign-in, forgot password, payment reminder), now refused. Includes former row 179 (strict SQL mode). | Done | Medium | 2026-11-29 | 2026-11-29 |

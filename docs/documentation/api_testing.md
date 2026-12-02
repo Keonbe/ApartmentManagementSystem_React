@@ -9,7 +9,7 @@ Manual, browser and module-by-module procedures stay in [module_verification_gui
 ```bash
 cd tests/api
 npm install        # first time only
-npm test           # ~17 min, 2,565 tests (128 files; 2026-11-29, all passing)
+npm test           # ~17 min, 2,645 tests (129 files). 2026-12-02: 2,643 passed, 1 skipped, 1 failed (`contract_end.test.js`, rent-end reminder with a deadline: cause not yet found)
 npx vitest run webhook.test.js   # one file
 ```
 
